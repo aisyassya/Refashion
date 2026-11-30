@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
+import authRoutes from './routes/auth.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { tanganiError } from './middleware/error.js';
 
@@ -11,6 +12,7 @@ app.use(helmet());
 app.use(express.json());
 
 app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
 app.use('/api', (req, res) => res.status(404).json({ pesan: 'Endpoint tidak ditemukan' }));
 
 // Setelah `npm run build`, Express juga menyajikan tampilan Vue.

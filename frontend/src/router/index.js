@@ -3,9 +3,17 @@ import Beranda from '../views/Beranda.vue';
 import TentangKami from '../views/TentangKami.vue';
 import CaraKerja from '../views/CaraKerja.vue';
 import SegeraHadir from '../views/SegeraHadir.vue';
+import Masuk from '../views/Masuk.vue';
+import Daftar from '../views/Daftar.vue';
+import { muatSesi, useAuth } from '../composables/useAuth';
+import { periksaAkses } from '../lib/akses';
 
 // Halaman sementara. Ganti `component` saat halaman aslinya sudah dibuat.
-const halaman = (path, judul) => ({ path, component: SegeraHadir, meta: { judul } });
+// meta tambahan: wajibMasuk (harus login) atau peran ('pembeli' / 'penjahit')
+const halaman = (path, judul, meta = {}) => ({ path, component: SegeraHadir, meta: { judul, ...meta } });
+const masukDulu = { wajibMasuk: true };
+const pembeli = { peran: 'pembeli' };
+const penjahit = { peran: 'penjahit' };
 
 const router = createRouter({
   history: createWebHistory(),
@@ -16,17 +24,22 @@ const router = createRouter({
     { path: '/cara-kerja', component: CaraKerja, meta: { judul: 'Cara Kerja' } },
 
     // Anggota 1
-    halaman('/masuk', 'Masuk'),
-    halaman('/daftar', 'Daftar'),
-    halaman('/profil', 'Profil'),
-    halaman('/profil/edit', 'Edit Profil'),
-    halaman('/dashboard/pembeli', 'Dashboard Pembeli'),
-    halaman('/dashboard/penjahit', 'Dashboard Penjahit'),
-    halaman('/notifikasi', 'Notifikasi'),
+    { path: '/masuk', component: Masuk, meta: { judul: 'Masuk', khususTamu: true } },
+    { path: '/daftar', component: Daftar, meta: { judul: 'Daftar', khususTamu: true } },
+    halaman('/profil', 'Profil', masukDulu),
+    halaman('/profil/edit', 'Edit Profil', masukDulu),
+    halaman('/dashboard/pembeli', 'Dashboard Pembeli', pembeli),
+    halaman('/dashboard/penjahit', 'Dashboard Penjahit', penjahit),
+    halaman('/notifikasi', 'Notifikasi', masukDulu),
     halaman('/pakaian-rusak', 'Marketplace Pakaian Rusak'),
-    halaman('/pakaian-rusak/tambah', 'Tambah Pakaian'),
+    halaman('/pakaian-rusak/tambah', 'Tambah Pakaian', pembeli),
     halaman('/pakaian-rusak/:id', 'Detail Pakaian Rusak'),
-    halaman('/pakaian-rusak/:id/edit', 'Edit Pakaian'),
+    halaman('/pakaian-rusak/:id/edit', 'Edit Pakaian', pembeli),
+    {
+      path: '/akses-ditolak',
+      component: SegeraHadir,
+      meta: { judul: 'Akses ditolak', pesan: 'Halaman ini untuk jenis akun yang lain.' },
+    },
 
     // Dilanjutkan Anggota 2 (Hanifa)
     halaman('/produk', 'Produk Upcycling'),
@@ -40,6 +53,12 @@ const router = createRouter({
       meta: { judul: 'Halaman tidak ditemukan', pesan: 'Periksa kembali alamat yang kamu buka.' },
     },
   ],
+});
+
+// Dijalankan setiap pindah halaman
+router.beforeEach(async (to) => {
+  await muatSesi();
+  return periksaAkses(to, useAuth().pengguna.value);
 });
 
 router.afterEach((to) => {

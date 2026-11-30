@@ -1,12 +1,20 @@
 <script setup>
 import { ref, watch } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
+import { useAuth } from '../composables/useAuth';
 
 const route = useRoute();
+const router = useRouter();
+const { pengguna, keluar } = useAuth();
 const terbuka = ref(false);
 
 // Menu HP tertutup otomatis saat pindah halaman
 watch(() => route.fullPath, () => { terbuka.value = false; });
+
+async function keluarAkun() {
+  keluar();
+  await router.push('/');
+}
 </script>
 
 <template>
@@ -30,7 +38,13 @@ watch(() => route.fullPath, () => { terbuka.value = false; });
         <RouterLink to="/jasa-jahit">Jasa Jahit</RouterLink>
         <RouterLink to="/cara-kerja">Cara Kerja</RouterLink>
         <RouterLink to="/tentang">Tentang Kami</RouterLink>
-        <span class="menu-akun">
+        <span v-if="pengguna" class="menu-akun">
+          <RouterLink :to="`/dashboard/${pengguna.peran}`">Dashboard</RouterLink>
+          <RouterLink to="/notifikasi">Notifikasi</RouterLink>
+          <RouterLink to="/profil">Profil</RouterLink>
+          <button type="button" class="tombol tombol-kuning" @click="keluarAkun">Keluar</button>
+        </span>
+        <span v-else class="menu-akun">
           <RouterLink to="/masuk">Masuk</RouterLink>
           <RouterLink to="/daftar" class="tombol tombol-kuning">Daftar</RouterLink>
         </span>
