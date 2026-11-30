@@ -17,6 +17,12 @@ export async function api(url, { method = 'GET', body } = {}) {
     throw new Error('Tidak bisa terhubung ke server.');
   }
 
+  // Sesi habis saat memakai website: kembali ke halaman Masuk
+  if (respons.status === 401 && ambilToken() && url !== '/auth/saya') {
+    hapusToken();
+    window.location.assign('/masuk');
+  }
+
   const data = await respons.json().catch(() => null);
   if (!respons.ok || !data) {
     const error = new Error(data?.pesan || 'Server bermasalah. Pastikan server sudah dijalankan.');

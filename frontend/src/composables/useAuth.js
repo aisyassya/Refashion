@@ -25,6 +25,9 @@ export function useAuth() {
     pengguna: readonly(pengguna),
     daftar: (data) => mulaiSesi('/auth/daftar', data),
     masuk: (data) => mulaiSesi('/auth/masuk', data),
+    async ubahProfil(data) {
+      pengguna.value = (await api('/profil', { method: 'PUT', body: data })).pengguna;
+    },
     keluar() {
       hapusToken();
       pengguna.value = null;

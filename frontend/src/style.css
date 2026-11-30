@@ -86,6 +86,16 @@ button.tombol { font: inherit; font-weight: 700; cursor: pointer; }
 button.tombol:disabled { opacity: .6; cursor: wait; }
 .pesan-galat { color: var(--merah); font-weight: 700; margin: 0 0 .5rem; }
 
+/* Profil dan dashboard */
+.data-profil div { padding-block: .75rem; border-bottom: 2px dashed #b4c0cb; }
+.data-profil dt { font-weight: 700; }
+.data-profil dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.ringkasan { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .6rem; padding: 0; margin: 1.5rem 0; list-style: none; }
+.ringkasan li { background: var(--putih); padding: 1.25rem 1.5rem; border-radius: .3rem; outline: 2px dashed var(--denim); outline-offset: -8px; }
+.ringkasan strong { display: block; font-family: var(--judul); font-size: 2.5rem; line-height: 1.2; }
+.formulir textarea { font: inherit; padding: .65rem .75rem; border: 2px solid #7d8b99; border-radius: .4rem; margin-bottom: .7rem; resize: vertical; }
+.pesan-sukses { background: var(--benang); padding: .6rem 1rem; border-radius: .4rem; font-weight: 700; }
+
 /* Layar kecil */
 @media (max-width: 62rem) {
   .tombol-menu { display: block; }

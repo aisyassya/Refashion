@@ -5,6 +5,10 @@ import CaraKerja from '../views/CaraKerja.vue';
 import SegeraHadir from '../views/SegeraHadir.vue';
 import Masuk from '../views/Masuk.vue';
 import Daftar from '../views/Daftar.vue';
+import Profil from '../views/Profil.vue';
+import EditProfil from '../views/EditProfil.vue';
+import DashboardPembeli from '../views/DashboardPembeli.vue';
+import DashboardPenjahit from '../views/DashboardPenjahit.vue';
 import { muatSesi, useAuth } from '../composables/useAuth';
 import { periksaAkses } from '../lib/akses';
 
@@ -26,10 +30,10 @@ const router = createRouter({
     // Anggota 1
     { path: '/masuk', component: Masuk, meta: { judul: 'Masuk', khususTamu: true } },
     { path: '/daftar', component: Daftar, meta: { judul: 'Daftar', khususTamu: true } },
-    halaman('/profil', 'Profil', masukDulu),
-    halaman('/profil/edit', 'Edit Profil', masukDulu),
-    halaman('/dashboard/pembeli', 'Dashboard Pembeli', pembeli),
-    halaman('/dashboard/penjahit', 'Dashboard Penjahit', penjahit),
+    { path: '/profil', component: Profil, meta: { judul: 'Profil', ...masukDulu } },
+    { path: '/profil/edit', component: EditProfil, meta: { judul: 'Edit Profil', ...masukDulu } },
+    { path: '/dashboard/pembeli', component: DashboardPembeli, meta: { judul: 'Dashboard Pembeli', ...pembeli } },
+    { path: '/dashboard/penjahit', component: DashboardPenjahit, meta: { judul: 'Dashboard Penjahit', ...penjahit } },
     halaman('/notifikasi', 'Notifikasi', masukDulu),
     halaman('/pakaian-rusak', 'Marketplace Pakaian Rusak'),
     halaman('/pakaian-rusak/tambah', 'Tambah Pakaian', pembeli),

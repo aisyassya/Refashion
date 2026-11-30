@@ -24,3 +24,12 @@ export async function cariById(id) {
   const { rows } = await pool.query(`SELECT ${KOLOM} FROM pengguna WHERE id = $1`, [id]);
   return rows[0];
 }
+
+export async function ubahProfil(id, { nama, noHp, alamat }) {
+  const { rows } = await pool.query(
+    `UPDATE pengguna SET nama = $2, no_hp = $3, alamat = $4
+     WHERE id = $1 RETURNING ${KOLOM}`,
+    [id, nama, noHp, alamat],
+  );
+  return rows[0];
+}
