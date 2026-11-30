@@ -1,0 +1,25 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import helmet from 'helmet';
+import healthRoutes from './routes/health.routes.js';
+import { tanganiError } from './middleware/error.js';
+
+const app = express();
+
+app.use(helmet());
+app.use(express.json());
+
+app.use('/api/health', healthRoutes);
+app.use('/api', (req, res) => res.status(404).json({ pesan: 'Endpoint tidak ditemukan' }));
+
+// Setelah `npm run build`, Express juga menyajikan tampilan Vue.
+const dist = fileURLToPath(new URL('../frontend/dist', import.meta.url));
+if (existsSync(dist)) {
+  app.use(express.static(dist));
+  app.get('/{*path}', (req, res) => res.sendFile('index.html', { root: dist }));
+}
+
+app.use(tanganiError);
+
+export default app;
