@@ -7,7 +7,8 @@ import FooterSitus from './components/FooterSitus.vue';
 <template>
   <NavBar />
   <main>
-    <RouterView />
+    <!-- key: halaman dimuat ulang saat alamatnya berganti -->
+    <RouterView :key="$route.path" />
   </main>
   <FooterSitus />
 </template>

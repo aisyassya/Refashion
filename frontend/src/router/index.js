@@ -9,6 +9,9 @@ import Profil from '../views/Profil.vue';
 import EditProfil from '../views/EditProfil.vue';
 import DashboardPembeli from '../views/DashboardPembeli.vue';
 import DashboardPenjahit from '../views/DashboardPenjahit.vue';
+import PakaianRusak from '../views/PakaianRusak.vue';
+import DetailPakaian from '../views/DetailPakaian.vue';
+import FormPakaian from '../views/FormPakaian.vue';
 import { muatSesi, useAuth } from '../composables/useAuth';
 import { periksaAkses } from '../lib/akses';
 
@@ -35,10 +38,11 @@ const router = createRouter({
     { path: '/dashboard/pembeli', component: DashboardPembeli, meta: { judul: 'Dashboard Pembeli', ...pembeli } },
     { path: '/dashboard/penjahit', component: DashboardPenjahit, meta: { judul: 'Dashboard Penjahit', ...penjahit } },
     halaman('/notifikasi', 'Notifikasi', masukDulu),
-    halaman('/pakaian-rusak', 'Marketplace Pakaian Rusak'),
-    halaman('/pakaian-rusak/tambah', 'Tambah Pakaian', pembeli),
-    halaman('/pakaian-rusak/:id', 'Detail Pakaian Rusak'),
-    halaman('/pakaian-rusak/:id/edit', 'Edit Pakaian', pembeli),
+    { path: '/pakaian-rusak', component: PakaianRusak, meta: { judul: 'Pakaian Rusak' } },
+    { path: '/pakaian-rusak/saya', component: PakaianRusak, meta: { judul: 'Pakaian Saya', milikSaya: true, ...pembeli } },
+    { path: '/pakaian-rusak/tambah', component: FormPakaian, meta: { judul: 'Tambah Pakaian', ...pembeli } },
+    { path: '/pakaian-rusak/:id', component: DetailPakaian, meta: { judul: 'Detail Pakaian Rusak' } },
+    { path: '/pakaian-rusak/:id/edit', component: FormPakaian, meta: { judul: 'Edit Pakaian', ...pembeli } },
     {
       path: '/akses-ditolak',
       component: SegeraHadir,

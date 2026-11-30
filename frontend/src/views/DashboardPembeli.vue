@@ -35,6 +35,7 @@ onMounted(async () => {
 
     <div class="aksi">
       <RouterLink to="/pakaian-rusak/tambah" class="tombol tombol-biru">Tambah Pakaian</RouterLink>
+      <RouterLink to="/pakaian-rusak/saya" class="tombol tombol-garis">Pakaian Saya</RouterLink>
       <RouterLink to="/produk" class="tombol tombol-garis">Lihat Produk Upcycling</RouterLink>
       <RouterLink to="/jasa-jahit" class="tombol tombol-garis">Cari Jasa Jahit</RouterLink>
     </div>

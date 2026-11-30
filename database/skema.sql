@@ -18,11 +18,17 @@ CREATE TABLE IF NOT EXISTS pakaian_rusak (
   kerusakan    TEXT NOT NULL,
   ukuran       VARCHAR(20),
   harga        INTEGER NOT NULL CHECK (harga >= 0),
-  foto_url     TEXT,
+  foto         BYTEA,
+  foto_versi   INTEGER NOT NULL DEFAULT 0,
   status       VARCHAR(20) NOT NULL DEFAULT 'tersedia'
                CHECK (status IN ('tersedia', 'dipesan', 'terjual')),
   dibuat_pada  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Penyesuaian untuk database yang dibuat sebelum Tahap 5
+ALTER TABLE pakaian_rusak ADD COLUMN IF NOT EXISTS foto BYTEA;
+ALTER TABLE pakaian_rusak ADD COLUMN IF NOT EXISTS foto_versi INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE pakaian_rusak DROP COLUMN IF EXISTS foto_url;
 
 CREATE TABLE IF NOT EXISTS notifikasi (
   id           SERIAL PRIMARY KEY,

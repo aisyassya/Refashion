@@ -5,12 +5,15 @@ import helmet from 'helmet';
 import authRoutes from './routes/auth.routes.js';
 import profilRoutes from './routes/profil.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
+import pakaianRoutes from './routes/pakaian.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { tanganiError } from './middleware/error.js';
 
 const app = express();
 
 app.use(helmet());
+// Dipasang sebelum express.json() karena batas ukurannya lebih besar (ada foto)
+app.use('/api/pakaian-rusak', pakaianRoutes);
 app.use(express.json());
 
 app.use('/api/health', healthRoutes);
