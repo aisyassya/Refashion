@@ -75,7 +75,6 @@ export async function tambah(penggunaId, data) {
   return detail(id);
 }
 
-// Mencari tahu alasan perubahan ditolak
 async function tolak(id, penggunaId) {
   const pakaian = await detail(id);
   if (pakaian.pemilik_id !== penggunaId) throw galat(403, 'Ini bukan pakaian milikmu');

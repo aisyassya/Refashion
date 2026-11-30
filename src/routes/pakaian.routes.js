@@ -4,7 +4,7 @@ import { wajibMasuk, wajibPeran } from '../middleware/auth.js';
 
 const router = Router();
 const pemilik = [wajibMasuk, wajibPeran('pembeli')];
-// Isi kiriman baru dibaca setelah pengguna terbukti boleh mengirim
+
 const bacaFoto = express.json({ limit: '2mb' });
 
 router.get('/', c.daftar);

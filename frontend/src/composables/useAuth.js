@@ -1,7 +1,6 @@
 import { readonly, ref } from 'vue';
 import { ambilToken, api, hapusToken, simpanToken } from '../lib/api';
 
-// Dipakai bersama oleh semua halaman
 const pengguna = ref(null);
 
 export async function muatSesi() {

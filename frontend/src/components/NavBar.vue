@@ -10,7 +10,7 @@ const { pengguna, keluar } = useAuth();
 const terbuka = ref(false);
 const { belumDibaca, muatJumlah } = useNotifikasi();
 
-// Menu HP tertutup otomatis saat pindah halaman
+
 watch(() => route.fullPath, () => { terbuka.value = false; });
 // Jumlah notifikasi diperbarui saat pindah halaman, masuk, atau keluar
 watch([() => route.fullPath, () => pengguna.value?.id], muatJumlah, { immediate: true });

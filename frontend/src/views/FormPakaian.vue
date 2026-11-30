@@ -9,7 +9,7 @@ const route = useRoute();
 const router = useRouter();
 const { pengguna } = useAuth();
 
-// Ada id di alamat berarti mode edit
+
 const id = route.params.id;
 const form = reactive({ nama: '', deskripsi: '', kerusakan: '', ukuran: '', harga: '', foto: null });
 const pratinjau = ref('');

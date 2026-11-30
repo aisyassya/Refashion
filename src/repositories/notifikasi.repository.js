@@ -1,6 +1,4 @@
 import pool from '../db/pool.js';
-
-// `db` bisa diisi client transaksi supaya notifikasi ikut dalam transaksi yang sama
 export async function tambah({ penggunaId, judul, pesan, tautan = null }, db = pool) {
   await db.query(
     `INSERT INTO notifikasi (pengguna_id, judul, pesan, tautan) VALUES ($1, $2, $3, $4)`,

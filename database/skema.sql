@@ -1,4 +1,4 @@
--- Tabel untuk bagian Anggota 1
+
 CREATE TABLE IF NOT EXISTS pengguna (
   id            SERIAL PRIMARY KEY,
   nama          VARCHAR(100) NOT NULL,

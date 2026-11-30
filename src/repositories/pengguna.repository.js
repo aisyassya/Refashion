@@ -1,6 +1,4 @@
 import pool from '../db/pool.js';
-
-// Kolom yang aman dikirim ke browser (tanpa password_hash)
 const KOLOM = 'id, nama, email, peran, no_hp, alamat';
 
 export async function buatPengguna({ nama, email, passwordHash, peran }) {

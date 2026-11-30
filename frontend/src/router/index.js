@@ -16,8 +16,7 @@ import Notifikasi from '../views/Notifikasi.vue';
 import { muatSesi, useAuth } from '../composables/useAuth';
 import { periksaAkses } from '../lib/akses';
 
-// Halaman sementara. Ganti `component` saat halaman aslinya sudah dibuat.
-// meta tambahan: wajibMasuk (harus login) atau peran ('pembeli' / 'penjahit')
+
 const halaman = (path, judul, meta = {}) => ({ path, component: SegeraHadir, meta: { judul, ...meta } });
 const masukDulu = { wajibMasuk: true };
 const pembeli = { peran: 'pembeli' };
@@ -64,7 +63,7 @@ const router = createRouter({
   ],
 });
 
-// Dijalankan setiap pindah halaman
+
 router.beforeEach(async (to) => {
   await muatSesi();
   return periksaAkses(to, useAuth().pengguna.value);

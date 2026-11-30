@@ -4,7 +4,6 @@ export const ambilToken = () => localStorage.getItem(KUNCI);
 export const simpanToken = (token) => localStorage.setItem(KUNCI, token);
 export const hapusToken = () => localStorage.removeItem(KUNCI);
 
-// Semua permintaan ke server lewat sini; token ikut dikirim otomatis
 export async function api(url, { method = 'GET', body } = {}) {
   const headers = {};
   if (body) headers['Content-Type'] = 'application/json';
@@ -17,7 +16,7 @@ export async function api(url, { method = 'GET', body } = {}) {
     throw new Error('Tidak bisa terhubung ke server.');
   }
 
-  // Sesi habis saat memakai website: kembali ke halaman Masuk
+
   if (respons.status === 401 && ambilToken() && url !== '/auth/saya') {
     hapusToken();
     window.location.assign('/masuk');

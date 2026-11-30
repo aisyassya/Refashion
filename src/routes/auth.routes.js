@@ -3,7 +3,6 @@ import rateLimit from 'express-rate-limit';
 import { daftar, masuk, saya } from '../controllers/auth.controller.js';
 import { wajibMasuk } from '../middleware/auth.js';
 
-// Membatasi percobaan gagal supaya password tidak bisa ditebak terus-menerus
 const batas = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,

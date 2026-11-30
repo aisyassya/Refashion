@@ -13,7 +13,6 @@ import { tanganiError } from './middleware/error.js';
 const app = express();
 
 app.use(helmet());
-// Dipasang sebelum express.json() karena batas ukurannya lebih besar (ada foto)
 app.use('/api/pakaian-rusak', pakaianRoutes);
 app.use(express.json());
 
@@ -24,7 +23,6 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/notifikasi', notifikasiRoutes);
 app.use('/api', (req, res) => res.status(404).json({ pesan: 'Endpoint tidak ditemukan' }));
 
-// Setelah `npm run build`, Express juga menyajikan tampilan Vue.
 const dist = fileURLToPath(new URL('../frontend/dist', import.meta.url));
 if (existsSync(dist)) {
   app.use(express.static(dist));

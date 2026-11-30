@@ -1,6 +1,5 @@
 import pool from '../db/pool.js';
 
-// Foto tidak ikut diambil di daftar, cukup alamatnya
 const PILIH = `
   SELECT p.id, p.pemilik_id, u.nama AS pemilik_nama, p.nama, p.deskripsi, p.kerusakan,
          p.ukuran, p.harga, p.status, p.dibuat_pada,
@@ -47,7 +46,6 @@ export async function tambah(pemilikId, d) {
   return rows[0].id;
 }
 
-// Hanya pemilik, dan hanya selama pakaian masih tersedia
 export async function ubah(id, pemilikId, d) {
   const { rowCount } = await pool.query(
     `UPDATE pakaian_rusak
