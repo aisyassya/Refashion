@@ -2,14 +2,18 @@
 import { ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useAuth } from '../composables/useAuth';
+import { useNotifikasi } from '../composables/useNotifikasi';
 
 const route = useRoute();
 const router = useRouter();
 const { pengguna, keluar } = useAuth();
 const terbuka = ref(false);
+const { belumDibaca, muatJumlah } = useNotifikasi();
 
 // Menu HP tertutup otomatis saat pindah halaman
 watch(() => route.fullPath, () => { terbuka.value = false; });
+// Jumlah notifikasi diperbarui saat pindah halaman, masuk, atau keluar
+watch([() => route.fullPath, () => pengguna.value?.id], muatJumlah, { immediate: true });
 
 async function keluarAkun() {
   keluar();
@@ -40,7 +44,10 @@ async function keluarAkun() {
         <RouterLink to="/tentang">Tentang Kami</RouterLink>
         <span v-if="pengguna" class="menu-akun">
           <RouterLink :to="`/dashboard/${pengguna.peran}`">Dashboard</RouterLink>
-          <RouterLink to="/notifikasi">Notifikasi</RouterLink>
+          <RouterLink to="/notifikasi">
+            Notifikasi
+            <span v-if="belumDibaca" class="lencana">{{ belumDibaca }}</span>
+          </RouterLink>
           <RouterLink to="/profil">Profil</RouterLink>
           <button type="button" class="tombol tombol-kuning" @click="keluarAkun">Keluar</button>
         </span>

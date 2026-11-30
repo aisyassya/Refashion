@@ -1,5 +1,6 @@
 import { galat } from '../lib/galat.js';
 import * as repo from '../repositories/pakaian.repository.js';
+import { cobaKirimNotifikasi } from './notifikasi.service.js';
 
 const UKURAN = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Lainnya'];
 const AWALAN_FOTO = 'data:image/jpeg;base64,';
@@ -64,7 +65,14 @@ export async function foto(id) {
 export async function tambah(penggunaId, data) {
   const bersih = periksa(data);
   if (!bersih.foto) throw galat(400, 'Foto pakaian wajib diunggah');
-  return detail(await repo.tambah(penggunaId, bersih));
+  const id = await repo.tambah(penggunaId, bersih);
+  await cobaKirimNotifikasi({
+    penggunaId,
+    judul: 'Pakaian sudah tayang',
+    pesan: `"${bersih.nama}" sekarang tampil di marketplace.`,
+    tautan: `/pakaian-rusak/${id}`,
+  });
+  return detail(id);
 }
 
 // Mencari tahu alasan perubahan ditolak

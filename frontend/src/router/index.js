@@ -12,6 +12,7 @@ import DashboardPenjahit from '../views/DashboardPenjahit.vue';
 import PakaianRusak from '../views/PakaianRusak.vue';
 import DetailPakaian from '../views/DetailPakaian.vue';
 import FormPakaian from '../views/FormPakaian.vue';
+import Notifikasi from '../views/Notifikasi.vue';
 import { muatSesi, useAuth } from '../composables/useAuth';
 import { periksaAkses } from '../lib/akses';
 
@@ -37,7 +38,7 @@ const router = createRouter({
     { path: '/profil/edit', component: EditProfil, meta: { judul: 'Edit Profil', ...masukDulu } },
     { path: '/dashboard/pembeli', component: DashboardPembeli, meta: { judul: 'Dashboard Pembeli', ...pembeli } },
     { path: '/dashboard/penjahit', component: DashboardPenjahit, meta: { judul: 'Dashboard Penjahit', ...penjahit } },
-    halaman('/notifikasi', 'Notifikasi', masukDulu),
+    { path: '/notifikasi', component: Notifikasi, meta: { judul: 'Notifikasi', ...masukDulu } },
     { path: '/pakaian-rusak', component: PakaianRusak, meta: { judul: 'Pakaian Rusak' } },
     { path: '/pakaian-rusak/saya', component: PakaianRusak, meta: { judul: 'Pakaian Saya', milikSaya: true, ...pembeli } },
     { path: '/pakaian-rusak/tambah', component: FormPakaian, meta: { judul: 'Tambah Pakaian', ...pembeli } },

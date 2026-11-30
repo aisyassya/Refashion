@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.routes.js';
 import profilRoutes from './routes/profil.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import pakaianRoutes from './routes/pakaian.routes.js';
+import notifikasiRoutes from './routes/notifikasi.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { tanganiError } from './middleware/error.js';
 
@@ -20,6 +21,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/profil', profilRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/notifikasi', notifikasiRoutes);
 app.use('/api', (req, res) => res.status(404).json({ pesan: 'Endpoint tidak ditemukan' }));
 
 // Setelah `npm run build`, Express juga menyajikan tampilan Vue.

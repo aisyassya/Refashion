@@ -38,3 +38,6 @@ CREATE TABLE IF NOT EXISTS notifikasi (
   dibaca       BOOLEAN NOT NULL DEFAULT FALSE,
   dibuat_pada  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Tahap 6: alamat halaman yang dibuka dari notifikasi
+ALTER TABLE notifikasi ADD COLUMN IF NOT EXISTS tautan TEXT;

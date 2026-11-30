@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { JWT_SECRET, MASA_BERLAKU } from '../config/auth.js';
 import { galat } from '../lib/galat.js';
 import { buatPengguna, cariUntukMasuk } from '../repositories/pengguna.repository.js';
+import { cobaKirimNotifikasi } from './notifikasi.service.js';
 
 const PERAN = ['pembeli', 'penjahit'];
 const teks = (nilai) => (typeof nilai === 'string' ? nilai.trim() : '');
@@ -33,7 +34,14 @@ export async function daftar(data = {}) {
 
   const passwordHash = await bcrypt.hash(password, 12);
   try {
-    return buatSesi(await buatPengguna({ nama, email, passwordHash, peran }));
+    const akun = await buatPengguna({ nama, email, passwordHash, peran });
+    await cobaKirimNotifikasi({
+      penggunaId: akun.id,
+      judul: 'Selamat datang di ReFashion',
+      pesan: 'Lengkapi nomor HP dan alamat supaya mudah dihubungi.',
+      tautan: '/profil/edit',
+    });
+    return buatSesi(akun);
   } catch (error) {
     if (error.code === '23505') throw galat(409, 'Email sudah terdaftar');
     throw error;
