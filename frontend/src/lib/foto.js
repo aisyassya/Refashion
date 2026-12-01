@@ -1,4 +1,4 @@
-// Mengecilkan foto di browser sebelum dikirim, hasilnya selalu JPEG
+
 export async function kecilkanFoto(file, sisiMaks = 1000) {
   let gambar;
   try {

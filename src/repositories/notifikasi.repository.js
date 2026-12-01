@@ -1,4 +1,5 @@
 import pool from '../db/pool.js';
+
 export async function tambah({ penggunaId, judul, pesan, tautan = null }, db = pool) {
   await db.query(
     `INSERT INTO notifikasi (pengguna_id, judul, pesan, tautan) VALUES ($1, $2, $3, $4)`,

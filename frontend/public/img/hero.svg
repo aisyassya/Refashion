@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500">
+  <circle cx="300" cy="250" r="235" fill="#dbe7f1"/>
+  <ellipse cx="300" cy="447" rx="245" ry="14" fill="#b9ccde"/>
+  <!-- rak -->
+  <g stroke="#8a5a36" stroke-width="10" stroke-linecap="round" fill="none">
+    <path d="M55 95H545M75 95V440M525 95V440M50 442h50M500 442h50"/>
+  </g>
+  <!-- gantungan -->
+  <g fill="none" stroke="#17222e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M160 140v-33c0-20-24-20-24-5M115 163l45-23 45 23"/>
+    <path d="M312 140v-33c0-20-24-20-24-5M277 165l35-25 35 25"/>
+    <path d="M450 140v-33c0-20-24-20-24-5M408 164l42-24 42 24"/>
+  </g>
+  <!-- jaket denim bertambal -->
+  <g stroke="#17222e" stroke-width="3" stroke-linejoin="round">
+    <path d="M137 150L108 165 78 290l30 9 14-60v103h76V239l14 60 30-9-30-125-29-15-23 18z" fill="#3f6794"/>
+    <path d="M137 150l23 38-31 8zM183 150l-23 38 31 8z" fill="#6d93bd"/>
+    <path d="M160 188v154M122 322h76" fill="none"/>
+    <rect x="130" y="222" width="22" height="22" rx="3" fill="#365a84"/>
+    <path d="M168 262l30-5v36l-27 4z" fill="#f2c14e"/>
+  </g>
+  <path d="M173 267l20-3v25l-18 3z" fill="none" stroke="#17222e" stroke-width="2" stroke-dasharray="4 3"/>
+  <g fill="#f2c14e"><circle cx="153" cy="258" r="3.500"/><circle cx="153" cy="284" r="3.500"/><circle cx="153" cy="310" r="3.500"/></g>
+  <!-- gaun perca -->
+  <clipPath id="gaun"><path d="M285 160l12-6q15 20 30 0l12 6-8 75 52 163q-71 26-142 0l52-163z"/></clipPath>
+  <g clip-path="url(#gaun)">
+    <path fill="#a8365a" d="M230 140h170v100H230z"/>
+    <path fill="#f2c14e" d="M230 240h78l-22 180h-56z"/>
+    <path fill="#e9eef2" d="M308 240h22l20 180h-64z"/>
+    <path fill="#2f7d72" d="M330 240h80v180h-60z"/>
+    <path d="M230 240h180M308 240l-22 180M330 240l20 180M225 330q85 20 175 0" fill="none" stroke="#17222e" stroke-width="2.500" stroke-dasharray="7 5"/>
+  </g>
+  <path d="M285 160l12-6q15 20 30 0l12 6-8 75 52 163q-71 26-142 0l52-163z" fill="none" stroke="#17222e" stroke-width="3" stroke-linejoin="round"/>
+  <!-- sweter -->
+  <g stroke="#17222e" stroke-width="3" stroke-linejoin="round">
+    <path d="M428 151l-30 17-18 120 28 5 10-65v92h66v-92l10 65 28-5-18-120-30-17q-23 20-46 0z" fill="#d9694c"/>
+    <path d="M418 303h66v17h-66zM380 288l28 5-3 16-28-5zM522 288l-28 5 3 16 28-5z" fill="#b84f35"/>
+    <ellipse cx="509" cy="236" rx="9" ry="17" transform="rotate(-9 509 236)" fill="#f2c14e"/>
+  </g>
+  <path d="M426 195h50M426 215h50M426 235h50" stroke="#fbe3c0" stroke-width="5" stroke-dasharray="9 6" fill="none"/>
+  <!-- gulungan benang dan kancing -->
+  <g stroke="#17222e" stroke-width="3" stroke-linejoin="round">
+    <path d="M125 398h46v45h-46z" fill="#a8365a"/>
+    <path d="M117 388h62v12h-62zM117 438h62v12h-62z" fill="#d9a066"/>
+    <circle cx="446" cy="432" r="17" fill="#f2c14e"/><circle cx="486" cy="438" r="11" fill="#2f7d72"/>
+  </g>
+  <path d="M171 425c45 40 80-20 130 15s90-5 125-6" fill="none" stroke="#a8365a" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#17222e"><circle cx="441" cy="429" r="2.500"/><circle cx="451" cy="435" r="2.500"/></g>
+</svg>

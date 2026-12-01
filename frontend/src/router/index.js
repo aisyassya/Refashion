@@ -16,7 +16,6 @@ import Notifikasi from '../views/Notifikasi.vue';
 import { muatSesi, useAuth } from '../composables/useAuth';
 import { periksaAkses } from '../lib/akses';
 
-
 const halaman = (path, judul, meta = {}) => ({ path, component: SegeraHadir, meta: { judul, ...meta } });
 const masukDulu = { wajibMasuk: true };
 const pembeli = { peran: 'pembeli' };
@@ -30,7 +29,7 @@ const router = createRouter({
     { path: '/tentang', component: TentangKami, meta: { judul: 'Tentang Kami' } },
     { path: '/cara-kerja', component: CaraKerja, meta: { judul: 'Cara Kerja' } },
 
-    // Anggota 1
+  //bagian aisyah
     { path: '/masuk', component: Masuk, meta: { judul: 'Masuk', khususTamu: true } },
     { path: '/daftar', component: Daftar, meta: { judul: 'Daftar', khususTamu: true } },
     { path: '/profil', component: Profil, meta: { judul: 'Profil', ...masukDulu } },
@@ -49,10 +48,10 @@ const router = createRouter({
       meta: { judul: 'Akses ditolak', pesan: 'Halaman ini untuk jenis akun yang lain.' },
     },
 
-    // Dilanjutkan Anggota 2 (Hanifa)
+    // Dilanjutkan nanti sama hanifa
     halaman('/produk', 'Produk Upcycling'),
 
-    // Dilanjutkan Anggota 3 (Reza)
+    // Dilanjutkan nnti sama Reza
     halaman('/jasa-jahit', 'Jasa Jahit'),
 
     {
@@ -62,7 +61,6 @@ const router = createRouter({
     },
   ],
 });
-
 
 router.beforeEach(async (to) => {
   await muatSesi();

@@ -26,7 +26,7 @@ export async function daftar(data = {}) {
   if (email.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw galat(400, 'Format email tidak benar');
   }
-  
+ 
   if (password.length < 8 || Buffer.byteLength(password) > 72) {
     throw galat(400, 'Password harus 8 sampai 72 karakter');
   }

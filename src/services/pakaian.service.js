@@ -18,7 +18,7 @@ function bacaFoto(nilai) {
     throw galat(400, 'Format foto tidak didukung');
   }
   const foto = Buffer.from(nilai.slice(AWALAN_FOTO.length), 'base64');
-  // Tiga byte pertama file JPEG selalu FF D8 FF
+  
   if (foto[0] !== 0xff || foto[1] !== 0xd8 || foto[2] !== 0xff) {
     throw galat(400, 'File foto tidak valid');
   }
@@ -74,6 +74,7 @@ export async function tambah(penggunaId, data) {
   });
   return detail(id);
 }
+
 
 async function tolak(id, penggunaId) {
   const pakaian = await detail(id);

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
+import LogoMerek from './LogoMerek.vue';
 import { useAuth } from '../composables/useAuth';
 import { useNotifikasi } from '../composables/useNotifikasi';
 
@@ -12,7 +13,6 @@ const { belumDibaca, muatJumlah } = useNotifikasi();
 
 
 watch(() => route.fullPath, () => { terbuka.value = false; });
-// Jumlah notifikasi diperbarui saat pindah halaman, masuk, atau keluar
 watch([() => route.fullPath, () => pengguna.value?.id], muatJumlah, { immediate: true });
 
 async function keluarAkun() {
@@ -24,7 +24,7 @@ async function keluarAkun() {
 <template>
   <header class="navbar">
     <div class="wadah navbar-isi">
-      <RouterLink to="/" class="logo">ReFashion</RouterLink>
+      <RouterLink to="/" class="logo-tautan"><LogoMerek /></RouterLink>
 
       <button
         type="button"

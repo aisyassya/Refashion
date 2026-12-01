@@ -1,5 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router';
+import LogoMerek from './LogoMerek.vue';
 
 const tahun = new Date().getFullYear();
 </script>
@@ -8,7 +9,7 @@ const tahun = new Date().getFullYear();
   <footer class="footer">
     <div class="wadah footer-isi">
       <div>
-        <p class="logo">ReFashion</p>
+        <LogoMerek />
         <p>Marketplace fashion berkelanjutan yang menghubungkan pemilik pakaian, penjahit, dan konsumen.</p>
       </div>
       <nav aria-label="Layanan">
@@ -24,6 +25,6 @@ const tahun = new Date().getFullYear();
         <RouterLink to="/daftar">Buat Akun</RouterLink>
       </nav>
     </div>
-    <p class="wadah hak-cipta">&copy; {{ tahun }} ReFashion</p>
+    <p class="wadah hak-cipta">&copy; {{ tahun }} ReFashion Kelompok D</p>
   </footer>
 </template>

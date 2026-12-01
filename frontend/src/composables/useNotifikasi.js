@@ -11,7 +11,6 @@ async function muatJumlah() {
   try {
     belumDibaca.value = (await api('/notifikasi/jumlah')).belumDibaca;
   } catch {
-   
   }
 }
 

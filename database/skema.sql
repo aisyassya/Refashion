@@ -25,7 +25,6 @@ CREATE TABLE IF NOT EXISTS pakaian_rusak (
   dibuat_pada  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Penyesuaian untuk database yang dibuat sebelum Tahap 5
 ALTER TABLE pakaian_rusak ADD COLUMN IF NOT EXISTS foto BYTEA;
 ALTER TABLE pakaian_rusak ADD COLUMN IF NOT EXISTS foto_versi INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE pakaian_rusak DROP COLUMN IF EXISTS foto_url;
@@ -39,5 +38,4 @@ CREATE TABLE IF NOT EXISTS notifikasi (
   dibuat_pada  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Tahap 6: alamat halaman yang dibuka dari notifikasi
 ALTER TABLE notifikasi ADD COLUMN IF NOT EXISTS tautan TEXT;

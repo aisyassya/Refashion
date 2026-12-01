@@ -62,7 +62,7 @@ async function hapus() {
           <RouterLink :to="`/pakaian-rusak/${item.id}/edit`" class="tombol tombol-biru">Edit Pakaian</RouterLink>
           <button type="button" class="tombol tombol-garis" :disabled="proses" @click="hapus">Hapus Pakaian</button>
         </div>
-        <!-- Anggota 2: tombol beli / keranjang untuk penjahit ditambahkan di sini -->
+        <!-- hanifaa ntar tombol beli / keranjang untuk penjahit ditambahkan di sini -->
       </div>
     </div>
   </section>

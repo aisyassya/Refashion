@@ -13,6 +13,7 @@ import { tanganiError } from './middleware/error.js';
 const app = express();
 
 app.use(helmet());
+
 app.use('/api/pakaian-rusak', pakaianRoutes);
 app.use(express.json());
 
@@ -22,6 +23,7 @@ app.use('/api/profil', profilRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/notifikasi', notifikasiRoutes);
 app.use('/api', (req, res) => res.status(404).json({ pesan: 'Endpoint tidak ditemukan' }));
+
 
 const dist = fileURLToPath(new URL('../frontend/dist', import.meta.url));
 if (existsSync(dist)) {
