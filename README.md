@@ -10,15 +10,14 @@ Butuh Node.js 22 atau lebih baru dan PostgreSQL.
 
 1. Buat database PostgreSQL bernama `refashion`.
 2. Salin `.env.example` menjadi `.env`, lalu isi:
-   - `DATABASE_URL`: user, password, dan port PostgreSQL di laptopmu
-   - `JWT_SECRET`: teks acak minimal 32 karakter. Buat dengan
+  - `DATABASE_URL`: user, password, dan port PostgreSQL di laptopmu
+  - `JWT_SECRET`: teks acak minimal 32 karakter. Buat dengan
      `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 3. `npm install` lalu `npm --prefix frontend install`
 4. `npm run db:init`
 5. Terminal 1: `npm run dev`
 6. Terminal 2: `npm --prefix frontend run dev`
 7. Buka http://localhost:5173
-
 
 ## Pengujian
 
@@ -44,7 +43,7 @@ Butuh Node.js 22 atau lebih baru dan PostgreSQL.
 | Bagian | Anggota | Status |
 |---|---|---|
 | Beranda, auth, profil, dashboard, notifikasi, pakaian rusak | Aisyah | Selesai |
-| Transaksi pakaian rusak, marketplace produk upcycling | Hanifa | Belum |
+| Transaksi pakaian rusak, marketplace produk upcycling | Hanifa | Selesai |
 | Stok, checkout, pengiriman, jasa jahit | Reza | Belum |
 | Pesanan penjahit, integrasi, pengujian, deployment | Zikri | Belum |
 
@@ -61,58 +60,18 @@ Butuh Node.js 22 atau lebih baru dan PostgreSQL.
 | GET | `/api/pakaian-rusak`, `/:id`, `/:id/foto` | Semua |
 | GET | `/api/pakaian-rusak/saya` | Pembeli |
 | POST, PUT, DELETE | `/api/pakaian-rusak`, `/:id` | Pembeli (pemilik) |
+| GET, POST, DELETE | `/api/transaksi-pakaian/keranjang`, `/keranjang/:pakaianId` | Penjahit |
+| POST | `/api/transaksi-pakaian/beli-langsung`, `/api/transaksi-pakaian/checkout` | Penjahit |
+| GET | `/api/transaksi-pakaian/pesanan`, `/pesanan/:id` | Sudah masuk (pihak terkait) |
+| PATCH | `/api/transaksi-pakaian/pesanan/:id/status` | Sudah masuk (pihak terkait) |
+| GET | `/api/produk-upcycling`, `/:id`, `/:id/foto` | Semua |
+| GET | `/api/produk-upcycling/saya` | Penjahit |
+| POST, PUT, DELETE | `/api/produk-upcycling`, `/:id` | Penjahit (pemilik) |
 | GET | `/api/notifikasi`, `/api/notifikasi/jumlah` | Sudah masuk |
 | PATCH | `/api/notifikasi/:id/baca`, `/api/notifikasi/baca-semua` | Sudah masuk |
 
-## Panduan melanjutkan
+## Transaksi pakaian rusak & produk upcycling (Hanifa):
 
-**Melindungi API**
+Pakaian rusak memiliki status tersedia, dipesan, dan terjual. Aksi keranjang (`/keranjang-pakaian`), beli langsung / checkout (`/checkout-pakaian`), dan daftar/status pesanan (`/pesanan-pakaian`) tersedia untuk alur pembelian pakaian rusak oleh penjahit serta pemantauan status pesanan.
 
-```js
-import { wajibMasuk, wajibPeran } from '../middleware/auth.js';
-router.post('/', wajibMasuk, wajibPeran('penjahit'), controller);
-```
-
-Data pengguna yang sedang masuk ada di `req.pengguna`.
-
-**Menambah route yang menerima JSON** di `src/app.js`: pasang di bawah `app.use(express.json())`
-dan di atas penanganan `/api` yang tidak ditemukan.
-
-**Memanggil API dari halaman**
-
-```js
-import { api } from '../lib/api';
-const data = await api('/alamat', { method: 'POST', body: { ... } });
-```
-
-**Menambah halaman:** buat file di `frontend/src/views`, lalu ganti `halaman(...)` di
-`frontend/src/router/index.js`. Pakai `meta: { peran: 'penjahit' }` atau `{ wajibMasuk: true }`.
-
-**Mengirim notifikasi**
-
-```js
-import { kirimNotifikasi } from '../services/notifikasi.service.js';
-await kirimNotifikasi({ penggunaId, judul, pesan, tautan: '/halaman' });
-// Di dalam transaksi database: kirimNotifikasi(data, client)
-```
-
-**Transaksi pakaian rusak (Hanifa):** status `tersedia`, `dipesan`, `terjual`. Hanya `tersedia`
-yang tampil di marketplace dan bisa diubah atau dihapus pemilik. Tombol beli ditambahkan di
-`DetailPakaian.vue`. Saat memesan, ubah status dengan syarat `status = 'tersedia'` supaya
-satu pakaian tidak dibeli dua orang.
-
-**Tabel baru:** tambahkan di `database/skema.sql` dengan `CREATE TABLE IF NOT EXISTS`,
-lalu jalankan `npm run db:init`.
-
-## Catatan hosting (Zikri)
-
-- Build: `npm install && npm --prefix frontend install && npm run build`. Pastikan
-  devDependencies frontend ikut terpasang karena Vite dibutuhkan saat build.
-- Jalankan: `npm start`. Express sekaligus menyajikan hasil build Vue.
-- Environment variable: `DATABASE_URL`, `JWT_SECRET` (buat baru, jangan pakai yang lokal),
-  dan `PORT` bila diminta hosting.
-- Buat tabel di database online: jalankan `node scripts/inisialisasi-database.js`
-  dengan `DATABASE_URL` mengarah ke database online. Database online mungkin meminta SSL.
-- Di belakang proxy hosting, atur `app.set('trust proxy', ...)` sesuai dokumentasi hosting
-  supaya pembatas percobaan login bekerja per pengunjung.
-- Foto disimpan di database, tidak perlu penyimpanan file terpisah.
+Marketplace produk upcycling tersedia di `/produk-upcycling` (dan `/produk`), halaman detail di `/produk-upcycling/:id,` serta tambah/edit/hapus produk hasil upcycling oleh penjahit di  `/produk-upcycling/tambah` dan `/produk-upcycling/:id/edit.`

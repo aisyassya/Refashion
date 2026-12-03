@@ -39,3 +39,59 @@ CREATE TABLE IF NOT EXISTS notifikasi (
 );
 
 ALTER TABLE notifikasi ADD COLUMN IF NOT EXISTS tautan TEXT;
+
+CREATE TABLE IF NOT EXISTS keranjang_pakaian (
+  id SERIAL PRIMARY KEY,
+  penjahit_id INTEGER NOT NULL REFERENCES pengguna(id) ON DELETE CASCADE,
+  pakaian_id INTEGER NOT NULL REFERENCES pakaian_rusak(id) ON DELETE CASCADE,
+  dibuat_pada TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (penjahit_id, pakaian_id)
+);
+
+CREATE TABLE IF NOT EXISTS pesanan_pakaian (
+  id SERIAL PRIMARY KEY,
+  kode_pesanan VARCHAR(40) NOT NULL UNIQUE,
+  pakaian_id INTEGER NOT NULL REFERENCES pakaian_rusak(id),
+  penjahit_id INTEGER NOT NULL REFERENCES pengguna(id),
+  pemilik_id INTEGER NOT NULL REFERENCES pengguna(id),
+  harga INTEGER NOT NULL CHECK (harga >= 0),
+  alamat_pengiriman TEXT NOT NULL,
+  metode_pembayaran VARCHAR(30) NOT NULL,
+  catatan TEXT,
+  status_pembayaran VARCHAR(30) NOT NULL DEFAULT 'dibayar',
+  status_pesanan VARCHAR(30) NOT NULL DEFAULT 'menunggu_konfirmasi',
+  dibuat_pada TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  diperbarui_pada TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS produk_upcycling (
+  id SERIAL PRIMARY KEY,
+  penjahit_id INTEGER NOT NULL REFERENCES pengguna(id) ON DELETE CASCADE,
+  nama VARCHAR(150) NOT NULL,
+  deskripsi TEXT NOT NULL,
+  kategori VARCHAR(40) NOT NULL DEFAULT 'lainnya',
+  ukuran VARCHAR(30) NOT NULL DEFAULT 'All Size',
+  bahan_asal VARCHAR(120),
+  harga INTEGER NOT NULL CHECK (harga >= 0),
+  stok INTEGER NOT NULL DEFAULT 1 CHECK (stok >= 0),
+  status VARCHAR(20) NOT NULL DEFAULT 'tersedia',
+  foto BYTEA,
+  foto_mime VARCHAR(50),
+  dibuat_pada TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  diperbarui_pada TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_keranjang_pakaian_penjahit
+  ON keranjang_pakaian (penjahit_id);
+
+CREATE INDEX IF NOT EXISTS idx_pesanan_pakaian_penjahit
+  ON pesanan_pakaian (penjahit_id);
+
+CREATE INDEX IF NOT EXISTS idx_pesanan_pakaian_pemilik
+  ON pesanan_pakaian (pemilik_id);
+
+CREATE INDEX IF NOT EXISTS idx_produk_upcycling_penjahit
+  ON produk_upcycling (penjahit_id);
+
+CREATE INDEX IF NOT EXISTS idx_produk_upcycling_status_stok
+  ON produk_upcycling (status, stok);

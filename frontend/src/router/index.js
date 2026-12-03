@@ -13,6 +13,12 @@ import PakaianRusak from '../views/PakaianRusak.vue';
 import DetailPakaian from '../views/DetailPakaian.vue';
 import FormPakaian from '../views/FormPakaian.vue';
 import Notifikasi from '../views/Notifikasi.vue';
+import KeranjangPakaian from '../views/KeranjangPakaian.vue';
+import CheckoutPakaian from '../views/CheckoutPakaian.vue';
+import PesananPakaian from '../views/PesananPakaian.vue';
+import ProdukUpcycling from '../views/ProdukUpcycling.vue';
+import DetailProdukUpcycling from '../views/DetailProdukUpcycling.vue';
+import FormProdukUpcycling from '../views/FormProdukUpcycling.vue';
 import { muatSesi, useAuth } from '../composables/useAuth';
 import { periksaAkses } from '../lib/akses';
 
@@ -29,7 +35,7 @@ const router = createRouter({
     { path: '/tentang', component: TentangKami, meta: { judul: 'Tentang Kami' } },
     { path: '/cara-kerja', component: CaraKerja, meta: { judul: 'Cara Kerja' } },
 
-  //bagian aisyah
+    // bagian aisyah
     { path: '/masuk', component: Masuk, meta: { judul: 'Masuk', khususTamu: true } },
     { path: '/daftar', component: Daftar, meta: { judul: 'Daftar', khususTamu: true } },
     { path: '/profil', component: Profil, meta: { judul: 'Profil', ...masukDulu } },
@@ -48,8 +54,15 @@ const router = createRouter({
       meta: { judul: 'Akses ditolak', pesan: 'Halaman ini untuk jenis akun yang lain.' },
     },
 
-    // Dilanjutkan nanti sama hanifa
-    halaman('/produk', 'Produk Upcycling'),
+    // bagian hanifa: transaksi pakaian rusak & produk upcycling
+    { path: '/keranjang-pakaian', component: KeranjangPakaian, meta: { judul: 'Keranjang Pakaian Rusak', ...penjahit } },
+    { path: '/checkout-pakaian', component: CheckoutPakaian, meta: { judul: 'Checkout Pakaian Rusak', ...penjahit } },
+    { path: '/pesanan-pakaian', component: PesananPakaian, meta: { judul: 'Pesanan Pakaian Rusak', ...masukDulu } },
+    { path: '/produk', component: ProdukUpcycling, meta: { judul: 'Produk Upcycling' } },
+    { path: '/produk-upcycling', component: ProdukUpcycling, meta: { judul: 'Produk Upcycling' } },
+    { path: '/produk-upcycling/tambah', component: FormProdukUpcycling, meta: { judul: 'Unggah Produk Upcycling', ...penjahit } },
+    { path: '/produk-upcycling/:id', component: DetailProdukUpcycling, meta: { judul: 'Detail Produk Upcycling' } },
+    { path: '/produk-upcycling/:id/edit', component: FormProdukUpcycling, meta: { judul: 'Edit Produk Upcycling', ...penjahit } },
 
     // Dilanjutkan nnti sama Reza
     halaman('/jasa-jahit', 'Jasa Jahit'),

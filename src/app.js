@@ -6,6 +6,8 @@ import authRoutes from './routes/auth.routes.js';
 import profilRoutes from './routes/profil.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import pakaianRoutes from './routes/pakaian.routes.js';
+import transaksiPakaianRoutes from './routes/transaksi-pakaian.routes.js';
+import upcyclingRoutes from './routes/upcycling.routes.js';
 import notifikasiRoutes from './routes/notifikasi.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { tanganiError } from './middleware/error.js';
@@ -13,17 +15,21 @@ import { tanganiError } from './middleware/error.js';
 const app = express();
 
 app.use(helmet());
-
-app.use('/api/pakaian-rusak', pakaianRoutes);
 app.use(express.json());
+
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', message: 'API Refashion aktif' });
+});
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/profil', profilRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/pakaian-rusak', pakaianRoutes);
+app.use('/api/transaksi-pakaian', transaksiPakaianRoutes);
+app.use('/api/produk-upcycling', upcyclingRoutes);
 app.use('/api/notifikasi', notifikasiRoutes);
 app.use('/api', (req, res) => res.status(404).json({ pesan: 'Endpoint tidak ditemukan' }));
-
 
 const dist = fileURLToPath(new URL('../frontend/dist', import.meta.url));
 if (existsSync(dist)) {
