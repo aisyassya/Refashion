@@ -5,6 +5,7 @@ import {
   daftarProdukSaya,
   detailProduk,
   hapusProduk,
+  kelolaStok,
   tambahProduk,
   ubahProduk,
 } from '../controllers/upcycling.controller.js';
@@ -51,6 +52,7 @@ router.put(
   uploadFotoMiddleware,
   ubahProduk,
 );
+router.patch('/:id/stok', wajibMasuk, wajibPeran('penjahit'), kelolaStok);
 router.delete('/:id', wajibMasuk, wajibPeran('penjahit'), hapusProduk);
 
 export default router;

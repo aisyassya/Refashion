@@ -188,6 +188,30 @@ export async function perbarui(
   return cariById(id);
 }
 
+export async function sesuaikanStok(id, selisih) {
+  const { rows } = await pool.query(
+    `
+    UPDATE produk_upcycling
+    SET
+      stok = stok + $2,
+      status = CASE
+        WHEN status = 'arsip' THEN 'arsip'
+        WHEN stok + $2 = 0 THEN 'habis'
+        WHEN stok + $2 > 0 AND status = 'habis' THEN 'tersedia'
+        ELSE status
+      END,
+      diperbarui_pada = NOW()
+    WHERE id = $1
+      AND (stok + $2) >= 0
+    RETURNING id
+    `,
+    [id, selisih],
+  );
+
+  if (!rows[0]) return null;
+  return cariById(rows[0].id);
+}
+
 export async function hapus(id) {
   const { rowCount } = await pool.query(
     `DELETE FROM produk_upcycling WHERE id = $1`,

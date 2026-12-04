@@ -253,6 +253,48 @@ export async function ubahProduk(pengguna, idParam, data = {}, file = null) {
   return terupdate;
 }
 
+export async function kelolaStokProduk(pengguna, idParam, data = {}) {
+  pastikanPenjahit(pengguna);
+  const id = bacaId(idParam);
+
+  const produkLama = await upcyclingRepo.cariById(id);
+  if (!produkLama) {
+    throw galat(404, 'Produk upcycling tidak ditemukan');
+  }
+  if (Number(produkLama.penjahit_id) !== Number(pengguna.id)) {
+    throw galat(403, 'Kamu hanya bisa mengelola stok produk upcycling milikmu sendiri');
+  }
+
+  let selisih;
+  const mentahSelisih = data.delta ?? data.jumlah;
+  if (mentahSelisih !== undefined) {
+    const delta = Number(mentahSelisih);
+    if (!Number.isInteger(delta) || delta === 0 || delta < -10000 || delta > 10000) {
+      throw galat(400, 'Perubahan stok harus berupa bilangan bulat bukan nol (-10000 sampai 10000)');
+    }
+    selisih = delta;
+  } else if (data.stok !== undefined) {
+    const stokBaru = Number(data.stok);
+    if (!Number.isInteger(stokBaru) || stokBaru < 0 || stokBaru > 10000) {
+      throw galat(400, 'Stok produk harus bilangan bulat 0 sampai 10000');
+    }
+    selisih = stokBaru - Number(produkLama.stok);
+  } else {
+    throw galat(400, 'Wajib menyertakan nilai stok atau delta/jumlah perubahan stok');
+  }
+
+  if (selisih === 0) {
+    return produkLama;
+  }
+
+  const terupdate = await upcyclingRepo.sesuaikanStok(id, selisih);
+  if (!terupdate) {
+    throw galat(400, 'Stok tidak mencukupi atau melebihi batas yang diizinkan');
+  }
+
+  return terupdate;
+}
+
 export async function hapusProduk(pengguna, idParam) {
   pastikanPenjahit(pengguna);
   const id = bacaId(idParam);

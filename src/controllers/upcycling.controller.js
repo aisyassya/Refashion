@@ -65,6 +65,22 @@ export async function ubahProduk(req, res, next) {
   }
 }
 
+export async function kelolaStok(req, res, next) {
+  try {
+    const produk = await upcyclingService.kelolaStokProduk(
+      req.pengguna,
+      req.params.id,
+      req.body,
+    );
+    res.json({
+      pesan: 'Stok produk upcycling berhasil diperbarui',
+      produk,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function hapusProduk(req, res, next) {
   try {
     await upcyclingService.hapusProduk(req.pengguna, req.params.id);
