@@ -3,17 +3,21 @@ import { computed, onMounted, ref } from 'vue';
 import { useAuth } from '../composables/useAuth';
 import { api } from '../lib/api';
 import { rupiah } from '../lib/format';
+import { tambahKeranjangApi } from '../api/upcyclingTransaksi';
 
 const { pengguna } = useAuth();
 
 const produkList = ref([]);
 const loading = ref(true);
 const errorMsg = ref('');
+const suksesMsg = ref('');
+const addingId = ref(null);
 const cari = ref('');
 const kategori = ref('');
 const hanyaMilikSaya = ref(false);
 
 const isPenjahit = computed(() => pengguna.value?.peran === 'penjahit');
+const isPembeli = computed(() => pengguna.value?.peran === 'pembeli');
 
 const KATEGORI_OPSI = [
   { value: '', label: 'Semua Kategori' },
@@ -60,6 +64,20 @@ async function muatProduk() {
   }
 }
 
+async function handleTambahKeranjang(item) {
+  errorMsg.value = '';
+  suksesMsg.value = '';
+  addingId.value = item.id;
+  try {
+    await tambahKeranjangApi(item.id, 1);
+    suksesMsg.value = `"${item.nama}" berhasil ditambahkan ke keranjang.`;
+  } catch (err) {
+    errorMsg.value = err.message || 'Gagal menambahkan produk ke keranjang';
+  } finally {
+    addingId.value = null;
+  }
+}
+
 function toggleMilikSaya() {
   hanyaMilikSaya.value = !hanyaMilikSaya.value;
   muatProduk();
@@ -84,15 +102,22 @@ onMounted(() => {
         <h1>{{ hanyaMilikSaya ? 'Produk Upcycling Saya' : 'Marketplace Produk Upcycling' }}</h1>
         <p>Koleksi busana dan produk kreatif hasil daur ulang pakaian oleh penjahit.</p>
       </div>
-      <div v-if="isPenjahit" class="header-actions">
-        <button type="button" class="btn-secondary" @click="toggleMilikSaya">
-          {{ hanyaMilikSaya ? 'Lihat Semua Katalog' : 'Produk Saya' }}
-        </button>
-        <router-link to="/produk-upcycling/tambah" class="btn-primary">
-          + Unggah Produk
+      <div class="header-actions">
+        <router-link v-if="pengguna" to="/produk-upcycling/transaksi" class="btn-secondary">
+          {{ isPenjahit ? 'Kelola Stok & Penjualan' : 'Keranjang & Pesanan Saya' }}
         </router-link>
+        <template v-if="isPenjahit">
+          <button type="button" class="btn-secondary" @click="toggleMilikSaya">
+            {{ hanyaMilikSaya ? 'Lihat Semua Katalog' : 'Produk Saya' }}
+          </button>
+          <router-link to="/produk-upcycling/tambah" class="btn-primary">
+            + Unggah Produk
+          </router-link>
+        </template>
       </div>
     </header>
+
+    <p v-if="suksesMsg" class="notif-sukses">{{ suksesMsg }}</p>
 
     <form class="filter-bar" @submit.prevent="muatProduk">
       <input
@@ -167,12 +192,24 @@ onMounted(() => {
           <p class="penjahit">Oleh: {{ item.nama_penjahit || 'Penjahit' }}</p>
           <p class="harga">{{ rupiah(item.harga) }}</p>
 
-          <router-link
-            :to="`/produk-upcycling/${item.id}`"
-            class="btn-secondary full"
-          >
-            Lihat Detail
-          </router-link>
+          <div class="card-actions">
+            <button
+              v-if="isPembeli"
+              type="button"
+              class="btn-primary full"
+              :disabled="addingId === item.id || item.status !== 'tersedia' || Number(item.stok) < 1"
+              @click="handleTambahKeranjang(item)"
+            >
+              {{ addingId === item.id ? 'Menambahkan...' : 'Tambah ke Keranjang' }}
+            </button>
+
+            <router-link
+              :to="`/produk-upcycling/${item.id}`"
+              class="btn-secondary full"
+            >
+              Lihat Detail
+            </router-link>
+          </div>
         </div>
       </article>
     </div>
@@ -209,6 +246,15 @@ onMounted(() => {
 .page-header p {
   margin: 0;
   color: #64748b;
+}
+
+.notif-sukses {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
 }
 
 .filter-bar {
@@ -328,6 +374,12 @@ onMounted(() => {
   margin-top: auto;
 }
 
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .state-box {
   padding: 32px 20px;
   text-align: center;
@@ -359,13 +411,19 @@ onMounted(() => {
   color: #fff;
 }
 
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .btn-secondary {
   background: #fff;
   color: #0f172a;
   border-color: #cbd5e1;
 }
 
-.btn-secondary.full {
+.btn-secondary.full,
+.btn-primary.full {
   width: 100%;
 }
 </style>

@@ -1,4 +1,3 @@
-
 CREATE TABLE IF NOT EXISTS pengguna (
   id            SERIAL PRIMARY KEY,
   nama          VARCHAR(100) NOT NULL,
@@ -81,6 +80,41 @@ CREATE TABLE IF NOT EXISTS produk_upcycling (
   diperbarui_pada TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS keranjang_upcycling (
+  id           SERIAL PRIMARY KEY,
+  pembeli_id   INTEGER NOT NULL REFERENCES pengguna(id) ON DELETE CASCADE,
+  produk_id    INTEGER NOT NULL REFERENCES produk_upcycling(id) ON DELETE CASCADE,
+  jumlah       INTEGER NOT NULL DEFAULT 1 CHECK (jumlah > 0),
+  dibuat_pada  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (pembeli_id, produk_id)
+);
+
+CREATE TABLE IF NOT EXISTS pesanan_upcycling (
+  id                 SERIAL PRIMARY KEY,
+  kode_pesanan       VARCHAR(40) NOT NULL UNIQUE,
+  pembeli_id         INTEGER NOT NULL REFERENCES pengguna(id),
+  penjahit_id        INTEGER NOT NULL REFERENCES pengguna(id),
+  total_harga        INTEGER NOT NULL CHECK (total_harga >= 0),
+  alamat_pengiriman  TEXT NOT NULL,
+  metode_pembayaran  VARCHAR(30) NOT NULL,
+  catatan            TEXT,
+  no_resi            VARCHAR(100),
+  status_pembayaran  VARCHAR(30) NOT NULL DEFAULT 'menunggu_pembayaran',
+  status_pesanan     VARCHAR(30) NOT NULL DEFAULT 'menunggu_konfirmasi',
+  dibuat_pada        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  diperbarui_pada    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE pesanan_upcycling ADD COLUMN IF NOT EXISTS no_resi VARCHAR(100);
+
+CREATE TABLE IF NOT EXISTS item_pesanan_upcycling (
+  id            SERIAL PRIMARY KEY,
+  pesanan_id    INTEGER NOT NULL REFERENCES pesanan_upcycling(id) ON DELETE CASCADE,
+  produk_id     INTEGER NOT NULL REFERENCES produk_upcycling(id),
+  jumlah        INTEGER NOT NULL CHECK (jumlah > 0),
+  harga_satuan  INTEGER NOT NULL CHECK (harga_satuan >= 0)
+);
+
 CREATE INDEX IF NOT EXISTS idx_keranjang_pakaian_penjahit
   ON keranjang_pakaian (penjahit_id);
 
@@ -95,3 +129,12 @@ CREATE INDEX IF NOT EXISTS idx_produk_upcycling_penjahit
 
 CREATE INDEX IF NOT EXISTS idx_produk_upcycling_status_stok
   ON produk_upcycling (status, stok);
+
+CREATE INDEX IF NOT EXISTS idx_keranjang_upcycling_pembeli
+  ON keranjang_upcycling (pembeli_id);
+
+CREATE INDEX IF NOT EXISTS idx_pesanan_upcycling_pembeli
+  ON pesanan_upcycling (pembeli_id);
+
+CREATE INDEX IF NOT EXISTS idx_pesanan_upcycling_penjahit
+  ON pesanan_upcycling (penjahit_id);

@@ -19,6 +19,7 @@ import PesananPakaian from '../views/PesananPakaian.vue';
 import ProdukUpcycling from '../views/ProdukUpcycling.vue';
 import DetailProdukUpcycling from '../views/DetailProdukUpcycling.vue';
 import FormProdukUpcycling from '../views/FormProdukUpcycling.vue';
+import TransaksiUpcyclingView from '../views/TransaksiUpcyclingView.vue';
 import { muatSesi, useAuth } from '../composables/useAuth';
 import { periksaAkses } from '../lib/akses';
 
@@ -64,7 +65,12 @@ const router = createRouter({
     { path: '/produk-upcycling/:id', component: DetailProdukUpcycling, meta: { judul: 'Detail Produk Upcycling' } },
     { path: '/produk-upcycling/:id/edit', component: FormProdukUpcycling, meta: { judul: 'Edit Produk Upcycling', ...penjahit } },
 
-    // Dilanjutkan nnti sama Reza
+    // bagian reza: keranjang, checkout, pesanan & penjualan upcycling
+    {
+      path: '/produk-upcycling/transaksi',
+      component: TransaksiUpcyclingView,
+      meta: { judul: 'Transaksi Produk Upcycling', ...masukDulu },
+    },
     halaman('/jasa-jahit', 'Jasa Jahit'),
 
     {
