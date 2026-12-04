@@ -141,6 +141,21 @@ CREATE TABLE IF NOT EXISTS portofolio_penjahit (
   diperbarui_pada TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS pesanan_jasa (
+  id                  SERIAL PRIMARY KEY,
+  layanan_id          INTEGER NOT NULL REFERENCES layanan_jahit(id) ON DELETE CASCADE,
+  pembeli_id          INTEGER NOT NULL REFERENCES pengguna(id) ON DELETE CASCADE,
+  penjahit_id         INTEGER NOT NULL REFERENCES pengguna(id) ON DELETE CASCADE,
+  jumlah              INTEGER NOT NULL DEFAULT 1 CHECK (jumlah >= 1),
+  catatan_permintaan  TEXT NOT NULL,
+  catatan_ukuran      TEXT,
+  estimasi_harga      INTEGER NOT NULL CHECK (estimasi_harga >= 0),
+  status              VARCHAR(30) NOT NULL DEFAULT 'menunggu_konfirmasi'
+                      CHECK (status IN ('menunggu_konfirmasi', 'diterima', 'dikerjakan', 'selesai', 'ditolak', 'dibatalkan')),
+  dibuat_pada         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  diperbarui_pada     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_keranjang_pakaian_penjahit
   ON keranjang_pakaian (penjahit_id);
 
@@ -173,3 +188,9 @@ CREATE INDEX IF NOT EXISTS idx_layanan_jahit_status
 
 CREATE INDEX IF NOT EXISTS idx_portofolio_penjahit_penjahit
   ON portofolio_penjahit (penjahit_id);
+
+CREATE INDEX IF NOT EXISTS idx_pesanan_jasa_pembeli
+  ON pesanan_jasa (pembeli_id);
+
+CREATE INDEX IF NOT EXISTS idx_pesanan_jasa_penjahit
+  ON pesanan_jasa (penjahit_id);
