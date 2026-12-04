@@ -19,7 +19,6 @@ import PesananPakaian from '../views/PesananPakaian.vue';
 import ProdukUpcycling from '../views/ProdukUpcycling.vue';
 import DetailProdukUpcycling from '../views/DetailProdukUpcycling.vue';
 import FormProdukUpcycling from '../views/FormProdukUpcycling.vue';
-import TransaksiUpcyclingView from '../views/TransaksiUpcyclingView.vue';
 import DaftarPenjahit from '../views/DaftarPenjahit.vue';
 import DetailPenjahit from '../views/DetailPenjahit.vue';
 import DaftarLayananJahit from '../views/DaftarLayananJahit.vue';
@@ -70,16 +69,11 @@ const router = createRouter({
     { path: '/produk-upcycling/:id/edit', component: FormProdukUpcycling, meta: { judul: 'Edit Produk Upcycling', ...penjahit } },
 
     // bagian reza: keranjang, checkout, pesanan & penjualan upcycling
-    {
-      path: '/produk-upcycling/transaksi',
-      component: TransaksiUpcyclingView,
-      meta: { judul: 'Transaksi Produk Upcycling', ...masukDulu },
-    },
     { path: '/penjahit', component: DaftarPenjahit, meta: { judul: 'Daftar Penjahit' } },
     { path: '/penjahit/:id', component: DetailPenjahit, meta: { judul: 'Detail Penjahit' } },
     { path: '/layanan-jahit', component: DaftarLayananJahit, meta: { judul: 'Daftar Layanan Jahit' } },
     { path: '/layanan-jahit/:id', component: DetailLayananJahit, meta: { judul: 'Detail Layanan Jahit' } },
-    halaman('/jasa-jahit', 'Jasa Jahit'),
+    { path: '/jasa-jahit', component: DaftarLayananJahit, meta: { judul: 'Jasa Jahit' } },
 
     {
       path: '/:salah(.*)*',
