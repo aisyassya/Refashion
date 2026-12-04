@@ -129,6 +129,18 @@ CREATE TABLE IF NOT EXISTS layanan_jahit (
   diperbarui_pada TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS portofolio_penjahit (
+  id              SERIAL PRIMARY KEY,
+  penjahit_id     INTEGER NOT NULL REFERENCES pengguna(id) ON DELETE CASCADE,
+  judul           VARCHAR(150) NOT NULL,
+  kategori        VARCHAR(40) NOT NULL DEFAULT 'upcycling',
+  deskripsi       TEXT NOT NULL,
+  foto_url        TEXT,
+  tahun_karya     INTEGER CHECK (tahun_karya >= 1900 AND tahun_karya <= 2100),
+  dibuat_pada     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  diperbarui_pada TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_keranjang_pakaian_penjahit
   ON keranjang_pakaian (penjahit_id);
 
@@ -158,3 +170,6 @@ CREATE INDEX IF NOT EXISTS idx_layanan_jahit_penjahit
 
 CREATE INDEX IF NOT EXISTS idx_layanan_jahit_status
   ON layanan_jahit (status);
+
+CREATE INDEX IF NOT EXISTS idx_portofolio_penjahit_penjahit
+  ON portofolio_penjahit (penjahit_id);

@@ -11,6 +11,7 @@ import upcyclingRoutes from './routes/upcycling.routes.js';
 import transaksiUpcyclingRoutes from './routes/transaksi-upcycling.route.js';
 import penjahitRoutes from './routes/penjahit.route.js';
 import layananJahitRoutes from './routes/layanan-jahit.route.js';
+import portofolioPenjahitRoutes from './routes/portofolio-penjahit.route.js';
 import notifikasiRoutes from './routes/notifikasi.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { tanganiError } from './middleware/error.js';
@@ -34,6 +35,7 @@ app.use('/api/produk-upcycling', upcyclingRoutes);
 app.use('/api/produk-upcycling', transaksiUpcyclingRoutes);
 app.use('/api/penjahit', penjahitRoutes);
 app.use('/api/layanan-jahit', layananJahitRoutes);
+app.use('/api/portofolio-penjahit', portofolioPenjahitRoutes);
 app.use('/api/notifikasi', notifikasiRoutes);
 app.use('/api', (req, res) => res.status(404).json({ pesan: 'Endpoint tidak ditemukan' }));
 
