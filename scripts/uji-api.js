@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import pool from '../src/db/pool.js';
 
-const dasar = `http://localhost:${process.env.PORT || 3000}/api`;
+const dasar = `http://127.0.0.1:${process.env.PORT || 3000}/api`;
 const cap = Date.now();
 const email = (nama) => `uji-${nama}-${cap}@contoh.test`;
 const foto = `data:image/jpeg;base64,${Buffer.from([255, 216, 255, 217]).toString('base64')}`;

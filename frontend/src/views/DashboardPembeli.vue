@@ -1,3 +1,4 @@
+
 <script setup>
 import { onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -20,12 +21,18 @@ onMounted(async () => {
 <template>
   <section class="wadah halaman">
     <h1>Halo, {{ pengguna?.nama }}</h1>
+
     <p v-if="pengguna && (!pengguna.no_hp || !pengguna.alamat)">
-      Nomor HP atau alamatmu belum diisi. <RouterLink to="/profil/edit">Lengkapi profil</RouterLink>
+      Nomor HP atau alamatmu belum diisi.
+      <RouterLink to="/profil/edit">Lengkapi profil</RouterLink>
     </p>
 
-    <p v-if="pesan" class="pesan-galat" role="alert">{{ pesan }}</p>
+    <p v-if="pesan" class="pesan-galat" role="alert">
+      {{ pesan }}
+    </p>
+
     <p v-else-if="!data">Memuat ringkasan...</p>
+
     <ul v-else class="ringkasan">
       <li><strong>{{ data.pakaian.tersedia }}</strong> Pakaian tersedia</li>
       <li><strong>{{ data.pakaian.dipesan }}</strong> Pakaian dipesan</li>
@@ -34,10 +41,25 @@ onMounted(async () => {
     </ul>
 
     <div class="aksi">
-      <RouterLink to="/pakaian-rusak/tambah" class="tombol tombol-biru">Tambah Pakaian</RouterLink>
-      <RouterLink to="/pakaian-rusak/saya" class="tombol tombol-garis">Pakaian Saya</RouterLink>
-      <RouterLink to="/produk" class="tombol tombol-garis">Lihat Produk Upcycling</RouterLink>
-      <RouterLink to="/jasa-jahit" class="tombol tombol-garis">Cari Jasa Jahit</RouterLink>
+      <RouterLink to="/pakaian-rusak/tambah" class="tombol tombol-biru">
+        Tambah Pakaian
+      </RouterLink>
+
+      <RouterLink to="/pakaian-rusak/saya" class="tombol tombol-garis">
+        Pakaian Saya
+      </RouterLink>
+
+      <RouterLink to="/produk" class="tombol tombol-garis">
+        Lihat Produk Upcycling
+      </RouterLink>
+
+      <RouterLink to="/jasa-jahit" class="tombol tombol-garis">
+        Cari Jasa Jahit
+      </RouterLink>
+
+      <RouterLink to="/pesanan-jasa" class="tombol tombol-biru">
+        Riwayat Pesanan Jasa Jahit
+      </RouterLink>
     </div>
   </section>
 </template>

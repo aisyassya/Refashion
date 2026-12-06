@@ -3,9 +3,10 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../lib/api';
 import { rupiah } from '../lib/format';
-import { pengguna } from '../lib/auth';
+import { useAuth } from '../composables/useAuth';
 
 const route = useRoute();
+const { pengguna } = useAuth();
 
 const penjahit = ref(null);
 const produkList = ref([]);

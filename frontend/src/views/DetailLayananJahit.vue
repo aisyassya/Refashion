@@ -1,11 +1,13 @@
+
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../lib/api';
 import { rupiah } from '../lib/format';
-import { pengguna } from '../lib/auth';
+import { useAuth } from '../composables/useAuth';
 
 const route = useRoute();
+const { pengguna } = useAuth();
 
 const layanan = ref(null);
 const loading = ref(true);
@@ -20,6 +22,7 @@ const formError = ref('');
 
 const estimasiTotal = computed(() => {
   if (!layanan.value) return 0;
+
   const qty = Math.max(1, Number(jumlah.value) || 1);
   return Number(layanan.value.harga_mulai || 0) * qty;
 });
@@ -27,11 +30,13 @@ const estimasiTotal = computed(() => {
 async function muatDetail() {
   loading.value = true;
   errorMsg.value = '';
+
   try {
     const data = await api(`/layanan-jahit/${route.params.id}`);
     layanan.value = data.layanan || null;
   } catch (err) {
-    errorMsg.value = err.message || 'Gagal memuat detail layanan jahit';
+    errorMsg.value =
+      err.message || 'Gagal memuat detail layanan jahit';
   } finally {
     loading.value = false;
   }
@@ -42,27 +47,47 @@ async function kirimPesananJasa() {
   formError.value = '';
 
   if (!pengguna.value) {
-    formError.value = 'Silakan masuk terlebih dahulu untuk memesan layanan jahit.';
+    formError.value =
+      'Silakan masuk terlebih dahulu untuk memesan layanan jahit.';
+    return;
+  }
+
+  if (!layanan.value) {
+    formError.value = 'Data layanan jahit belum tersedia.';
+    return;
+  }
+
+  if (pengguna.value.peran === 'penjahit') {
+    formError.value = 'Akun penjahit tidak dapat memesan layanan jahit.';
+    return;
+  }
+
+  if (catatanPermintaan.value.trim().length < 5) {
+    formError.value = 'Catatan permintaan minimal 5 karakter.';
     return;
   }
 
   submitting.value = true;
+
   try {
     const res = await api('/pesanan-jasa', {
       method: 'POST',
       body: {
         layanan_id: layanan.value.id,
-        jumlah: Number(jumlah.value) || 1,
-        catatan_permintaan: catatanPermintaan.value,
-        catatan_ukuran: catatanUkuran.value || null,
+        jumlah: Math.max(1, Number(jumlah.value) || 1),
+        catatan_permintaan: catatanPermintaan.value.trim(),
+        catatan_ukuran: catatanUkuran.value.trim() || null,
       },
     });
+
     suksesMsg.value = res.pesan || 'Pesanan jasa berhasil dikirim';
+
     jumlah.value = 1;
     catatanPermintaan.value = '';
     catatanUkuran.value = '';
   } catch (err) {
-    formError.value = err.message || 'Gagal mengirim pesanan jasa';
+    formError.value =
+      err.message || 'Gagal mengirim pesanan jasa';
   } finally {
     submitting.value = false;
   }
@@ -74,9 +99,16 @@ watch(() => route.params.id, muatDetail);
 
 <template>
   <section class="detail-layanan-page">
-    <router-link to="/layanan-jahit" class="back-link">&larr; Kembali ke Daftar Layanan Jahit</router-link>
+    <router-link
+      to="/layanan-jahit"
+      class="back-link"
+    >
+      &larr; Kembali ke Daftar Layanan Jahit
+    </router-link>
 
-    <div v-if="loading" class="state-box">Memuat detail layanan jahit...</div>
+    <div v-if="loading" class="state-box">
+      Memuat detail layanan jahit...
+    </div>
 
     <div v-else-if="errorMsg" class="state-box error">
       <p>{{ errorMsg }}</p>
@@ -84,21 +116,53 @@ watch(() => route.params.id, muatDetail);
 
     <div v-else-if="layanan" class="detail-card">
       <div class="top-meta">
-        <span class="kategori-tag">{{ layanan.kategori }}</span>
-        <span class="status-tag">{{ layanan.status }}</span>
+        <span class="kategori-tag">
+          {{ layanan.kategori }}
+        </span>
+
+        <span class="status-tag">
+          {{ layanan.status }}
+        </span>
       </div>
 
       <h1>{{ layanan.nama_layanan }}</h1>
-      <p class="harga">Harga Mulai: <strong>{{ rupiah(layanan.harga_mulai) }}</strong></p>
-      <p class="info"><strong>Estimasi Pengerjaan:</strong> {{ layanan.estimasi_hari }} hari</p>
-      <p class="deskripsi">{{ layanan.deskripsi }}</p>
+
+      <p class="harga">
+        Harga Mulai:
+        <strong>{{ rupiah(layanan.harga_mulai) }}</strong>
+      </p>
+
+      <p class="info">
+        <strong>Estimasi Pengerjaan:</strong>
+        {{ layanan.estimasi_hari }} hari
+      </p>
+
+      <p class="deskripsi">
+        {{ layanan.deskripsi }}
+      </p>
 
       <div class="penjahit-box">
         <h2>Informasi Penjahit</h2>
-        <p><strong>Nama:</strong> {{ layanan.nama_penjahit }}</p>
-        <p><strong>Lokasi / Alamat:</strong> {{ layanan.alamat_penjahit || 'Belum dicantumkan' }}</p>
-        <p><strong>No. HP:</strong> {{ layanan.no_hp_penjahit || 'Belum dicantumkan' }}</p>
-        <router-link :to="`/penjahit/${layanan.penjahit_id}`" class="btn-secondary">
+
+        <p>
+          <strong>Nama:</strong>
+          {{ layanan.nama_penjahit }}
+        </p>
+
+        <p>
+          <strong>Lokasi / Alamat:</strong>
+          {{ layanan.alamat_penjahit || 'Belum dicantumkan' }}
+        </p>
+
+        <p>
+          <strong>No. HP:</strong>
+          {{ layanan.no_hp_penjahit || 'Belum dicantumkan' }}
+        </p>
+
+        <router-link
+          :to="`/penjahit/${layanan.penjahit_id}`"
+          class="btn-secondary"
+        >
           Lihat Profil &amp; Produk Penjahit
         </router-link>
       </div>
@@ -106,14 +170,31 @@ watch(() => route.params.id, muatDetail);
       <div class="form-box">
         <h2>Form Pemesanan Jasa</h2>
 
-        <form v-if="pengguna?.peran !== 'penjahit'" class="pesanan-form" @submit.prevent="kirimPesananJasa">
+        <form
+          v-if="pengguna?.peran !== 'penjahit'"
+          class="pesanan-form"
+          @submit.prevent="kirimPesananJasa"
+        >
           <div class="field">
-            <label for="jumlah-jasa">Jumlah Item / Pakaian</label>
-            <input id="jumlah-jasa" v-model.number="jumlah" type="number" min="1" max="100" required />
+            <label for="jumlah-jasa">
+              Jumlah Item / Pakaian
+            </label>
+
+            <input
+              id="jumlah-jasa"
+              v-model.number="jumlah"
+              type="number"
+              min="1"
+              max="100"
+              required
+            />
           </div>
 
           <div class="field">
-            <label for="catatan-ukuran">Catatan Ukuran (Opsional)</label>
+            <label for="catatan-ukuran">
+              Catatan Ukuran (Opsional)
+            </label>
+
             <input
               id="catatan-ukuran"
               v-model="catatanUkuran"
@@ -123,7 +204,10 @@ watch(() => route.params.id, muatDetail);
           </div>
 
           <div class="field">
-            <label for="catatan-permintaan">Catatan Permintaan / Detail Pengerjaan</label>
+            <label for="catatan-permintaan">
+              Catatan Permintaan / Detail Pengerjaan
+            </label>
+
             <textarea
               id="catatan-permintaan"
               v-model="catatanPermintaan"
@@ -134,21 +218,39 @@ watch(() => route.params.id, muatDetail);
           </div>
 
           <p class="estimasi-total">
-            Estimasi Biaya Awal: <strong>{{ rupiah(estimasiTotal) }}</strong>
+            Estimasi Biaya Awal:
+            <strong>{{ rupiah(estimasiTotal) }}</strong>
           </p>
 
-          <button type="submit" class="btn-primary" :disabled="submitting">
-            {{ submitting ? 'Mengirim Pesanan...' : 'Kirim Pesanan Jasa' }}
+          <button
+            type="submit"
+            class="btn-primary"
+            :disabled="submitting"
+          >
+            {{
+              submitting
+                ? 'Mengirim Pesanan...'
+                : 'Kirim Pesanan Jasa'
+            }}
           </button>
 
-          <p v-if="suksesMsg" class="sukses-msg">{{ suksesMsg }}</p>
-          <p v-if="formError" class="error-msg">{{ formError }}</p>
+          <p v-if="suksesMsg" class="sukses-msg">
+            {{ suksesMsg }}
+          </p>
+
+          <p v-if="formError" class="error-msg">
+            {{ formError }}
+          </p>
         </form>
 
         <p v-else class="note-muted">
           Masuk menggunakan akun pembeli untuk mengirimkan pemesanan layanan jahit.
         </p>
       </div>
+    </div>
+
+    <div v-else class="state-box">
+      Layanan jahit tidak ditemukan.
     </div>
   </section>
 </template>
@@ -279,6 +381,11 @@ watch(() => route.params.id, muatDetail);
   color: #fff;
   border: none;
   align-self: flex-start;
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .btn-secondary {
