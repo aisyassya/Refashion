@@ -20,6 +20,8 @@ import { tanganiError } from './middleware/error.js';
 const app = express();
 
 app.use(helmet());
+// Router pakaian-rusak dipasang SEBELUM express.json() karena memakai batas 2mb sendiri (foto)
+app.use('/api/pakaian-rusak', pakaianRoutes);
 app.use(express.json());
 
 app.get('/', (req, res) => {
@@ -30,7 +32,6 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/profil', profilRoutes);
 app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/pakaian-rusak', pakaianRoutes);
 app.use('/api/transaksi-pakaian', transaksiPakaianRoutes);
 app.use('/api/produk-upcycling', upcyclingRoutes);
 app.use('/api/produk-upcycling', transaksiUpcyclingRoutes);

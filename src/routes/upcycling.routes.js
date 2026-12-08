@@ -55,4 +55,4 @@ router.put(
 router.patch('/:id/stok', wajibMasuk, wajibPeran('penjahit'), kelolaStok);
 router.delete('/:id', wajibMasuk, wajibPeran('penjahit'), hapusProduk);
 
-export default router;git checkout fitur/pengelolaan-stok
+export default router;

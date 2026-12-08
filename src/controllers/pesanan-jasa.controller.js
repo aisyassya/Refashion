@@ -20,3 +20,19 @@ export async function riwayatPesananJasa(req, res, next) {
     next(err);
   }
 }
+export async function ubahStatusPesananJasa(req, res, next) {
+  try {
+    const pesanan = await pesananJasaService.ubahStatusPesananJasa(
+      req.pengguna,
+      req.params.id,
+      req.body,
+    );
+
+    res.json({
+      pesan: 'Status pesanan jasa berhasil diperbarui',
+      pesanan,
+    });
+  } catch (err) {
+    next(err);
+  }
+}

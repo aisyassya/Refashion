@@ -78,3 +78,30 @@ export async function daftarPesananJasaPenjahit(penjahitId) {
   );
   return rows;
 }
+
+export async function cariPesananJasaById(id) {
+  const { rows } = await pool.query(
+    `SELECT * FROM pesanan_jasa WHERE id = $1`,
+    [id],
+  );
+  return rows[0] || null;
+}
+
+export async function perbaruiStatusPesananJasa(
+  id,
+  { status, estimasiHarga },
+) {
+  const { rows } = await pool.query(
+    `
+    UPDATE pesanan_jasa
+    SET
+      status = $2,
+      estimasi_harga = COALESCE($3, estimasi_harga),
+      diperbarui_pada = NOW()
+    WHERE id = $1
+    RETURNING *
+    `,
+    [id, status, estimasiHarga ?? null],
+  );
+  return rows[0] || null;
+}

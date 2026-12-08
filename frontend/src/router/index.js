@@ -1,3 +1,4 @@
+
 import { createRouter, createWebHistory } from 'vue-router';
 import Beranda from '../views/Beranda.vue';
 import TentangKami from '../views/TentangKami.vue';
@@ -16,6 +17,7 @@ import Notifikasi from '../views/Notifikasi.vue';
 import KeranjangPakaian from '../views/KeranjangPakaian.vue';
 import CheckoutPakaian from '../views/CheckoutPakaian.vue';
 import PesananPakaian from '../views/PesananPakaian.vue';
+import PesananJasa from '../views/PesananJasa.vue';
 import ProdukUpcycling from '../views/ProdukUpcycling.vue';
 import DetailProdukUpcycling from '../views/DetailProdukUpcycling.vue';
 import FormProdukUpcycling from '../views/FormProdukUpcycling.vue';
@@ -62,6 +64,7 @@ const router = createRouter({
     { path: '/keranjang-pakaian', component: KeranjangPakaian, meta: { judul: 'Keranjang Pakaian Rusak', ...penjahit } },
     { path: '/checkout-pakaian', component: CheckoutPakaian, meta: { judul: 'Checkout Pakaian Rusak', ...penjahit } },
     { path: '/pesanan-pakaian', component: PesananPakaian, meta: { judul: 'Pesanan Pakaian Rusak', ...masukDulu } },
+    { path: '/pesanan-jasa', component: PesananJasa, meta: { judul: 'Pesanan Jasa Jahit', ...masukDulu } },
     { path: '/produk', component: ProdukUpcycling, meta: { judul: 'Produk Upcycling' } },
     { path: '/produk-upcycling', component: ProdukUpcycling, meta: { judul: 'Produk Upcycling' } },
     { path: '/produk-upcycling/tambah', component: FormProdukUpcycling, meta: { judul: 'Unggah Produk Upcycling', ...penjahit } },
