@@ -49,8 +49,24 @@ onMounted(async () => {
         Kelola Pesanan Jasa Jahit
       </RouterLink>
 
+      <RouterLink to="/keranjang-pakaian" class="tombol tombol-garis">
+        Keranjang Pakaian Rusak
+      </RouterLink>
+
+      <RouterLink to="/pesanan-pakaian" class="tombol tombol-biru">
+        Pesanan Pakaian Rusak
+      </RouterLink>
+
       <RouterLink to="/pakaian-rusak" class="tombol tombol-biru">
         Cari Bahan Upcycling
+      </RouterLink>
+
+      <RouterLink to="/produk-upcycling/transaksi" class="tombol tombol-biru">
+        Penjualan & Stok Upcycling
+      </RouterLink>
+
+      <RouterLink to="/produk-upcycling/tambah" class="tombol tombol-garis">
+        Unggah Produk Upcycling
       </RouterLink>
 
       <RouterLink to="/produk" class="tombol tombol-garis">

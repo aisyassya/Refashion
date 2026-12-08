@@ -53,12 +53,20 @@ onMounted(async () => {
         Lihat Produk Upcycling
       </RouterLink>
 
+      <RouterLink to="/produk-upcycling/transaksi" class="tombol tombol-biru">
+        Keranjang & Pesanan Upcycling
+      </RouterLink>
+
       <RouterLink to="/jasa-jahit" class="tombol tombol-garis">
         Cari Jasa Jahit
       </RouterLink>
 
       <RouterLink to="/pesanan-jasa" class="tombol tombol-biru">
         Riwayat Pesanan Jasa Jahit
+      </RouterLink>
+
+      <RouterLink to="/pesanan-pakaian" class="tombol tombol-biru">
+        Pesanan Pakaian Rusak Saya
       </RouterLink>
     </div>
   </section>

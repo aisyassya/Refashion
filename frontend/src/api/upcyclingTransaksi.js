@@ -1,10 +1,9 @@
+import { ambilToken } from '../lib/api';
+
 const BASE_URL = '/api/produk-upcycling';
 
 function getHeaders(extra = {}) {
-  const token =
-    localStorage.getItem('token') ||
-    localStorage.getItem('auth_token') ||
-    sessionStorage.getItem('token');
+  const token = ambilToken();
 
   return {
     'Content-Type': 'application/json',

@@ -33,8 +33,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/profil', profilRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/transaksi-pakaian', transaksiPakaianRoutes);
-app.use('/api/produk-upcycling', upcyclingRoutes);
+// Rute transaksi (/keranjang, /pesanan, ...) harus lebih dulu dari rute /:id milik katalog
 app.use('/api/produk-upcycling', transaksiUpcyclingRoutes);
+app.use('/api/produk-upcycling', upcyclingRoutes);
 app.use('/api/penjahit', penjahitRoutes);
 app.use('/api/layanan-jahit', layananJahitRoutes);
 app.use('/api/portofolio-penjahit', portofolioPenjahitRoutes);
