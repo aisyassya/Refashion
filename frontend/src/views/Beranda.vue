@@ -83,4 +83,5 @@ onMounted(async () => {
     </div>
     <RouterLink to="/pakaian-rusak/tambah" class="tombol tombol-kuning">Tambah Pakaian</RouterLink>
   </section>
+
 </template>

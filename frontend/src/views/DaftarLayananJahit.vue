@@ -2,6 +2,9 @@
 import { onMounted, ref } from 'vue';
 import { api } from '../lib/api';
 import { rupiah } from '../lib/format';
+import { useAuth } from '../composables/useAuth';
+
+const { pengguna } = useAuth();
 
 const layananList = ref([]);
 const loading = ref(true);
@@ -51,6 +54,9 @@ onMounted(muatLayanan);
         <h1>Daftar Layanan Jahit</h1>
         <p>Jasa perbaikan, permintaan kustom, dan layanan upcycling langsung dari penjahit mitra.</p>
       </div>
+      <router-link v-if="pengguna?.peran === 'penjahit'" to="/layanan-jahit/kelola" class="btn-primary">
+        Kelola layanan saya
+      </router-link>
     </header>
 
     <form class="filter-bar" @submit.prevent="muatLayanan">
@@ -92,7 +98,7 @@ onMounted(muatLayanan);
         <h3>{{ item.nama_layanan }}</h3>
         <p class="penjahit">Penjahit: {{ item.nama_penjahit }}</p>
         <p class="deskripsi">{{ item.deskripsi }}</p>
-        <p class="harga">Mulai {{ rupiah(item.harga_mulai) }}</p>
+        <p class="harga">{{ rupiah(item.harga_mulai) }}</p>
 
         <router-link :to="`/layanan-jahit/${item.id}`" class="btn-primary full">
           Lihat Detail Layanan

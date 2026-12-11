@@ -1,13 +1,29 @@
-
 <script setup>
 import { onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useAuth } from '../composables/useAuth';
 import { api } from '../lib/api';
+import RingkasanKeuangan from '../components/RingkasanKeuangan.vue';
 
 const { pengguna } = useAuth();
 const data = ref(null);
 const pesan = ref('');
+
+const kelompok = [
+  { judul: 'Pakaian saya', tautan: [
+    { ke: '/pakaian-rusak/tambah', teks: 'Tambah pakaian', utama: true },
+    { ke: '/pakaian-rusak/saya', teks: 'Pakaian saya' },
+    { ke: '/pesanan-pakaian', teks: 'Pesanan pakaian rusak' },
+  ] },
+  { judul: 'Belanja upcycling', tautan: [
+    { ke: '/produk', teks: 'Lihat produk upcycling' },
+    { ke: '/produk-upcycling/transaksi', teks: 'Keranjang dan pesanan', utama: true },
+  ] },
+  { judul: 'Jasa jahit', tautan: [
+    { ke: '/jasa-jahit', teks: 'Cari jasa jahit' },
+    { ke: '/pesanan-jasa', teks: 'Riwayat pesanan jasa', utama: true },
+  ] },
+];
 
 onMounted(async () => {
   try {
@@ -19,55 +35,44 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="wadah halaman">
-    <h1>Halo, {{ pengguna?.nama }}</h1>
+  <div>
+    <header class="dash-kepala">
+      <div class="wadah">
+        <h1>Halo, {{ pengguna?.nama }}</h1>
+        <p>Pantau pakaian yang kamu jual dan pesanan yang kamu buat.</p>
+        <p v-if="pengguna && (!pengguna.no_hp || !pengguna.alamat)" class="dash-catatan">
+          Nomor HP atau alamatmu belum diisi.
+          <RouterLink to="/profil/edit">Lengkapi profil</RouterLink>
+        </p>
+      </div>
+    </header>
 
-    <p v-if="pengguna && (!pengguna.no_hp || !pengguna.alamat)">
-      Nomor HP atau alamatmu belum diisi.
-      <RouterLink to="/profil/edit">Lengkapi profil</RouterLink>
-    </p>
+    <div class="wadah dash-isi">
+      <p v-if="pesan" class="trx-galat" role="alert">{{ pesan }}</p>
+      <p v-else-if="!data" role="status">Memuat ringkasan...</p>
 
-    <p v-if="pesan" class="pesan-galat" role="alert">
-      {{ pesan }}
-    </p>
+      <template v-else>
+        <RingkasanKeuangan :keuangan="data.keuangan" />
 
-    <p v-else-if="!data">Memuat ringkasan...</p>
+        <ul class="dash-hitung">
+      <li><strong>{{ data.pakaian.tersedia }}</strong>Pakaian tersedia</li>
+      <li><strong>{{ data.pakaian.dipesan }}</strong>Pakaian dipesan</li>
+      <li><strong>{{ data.pakaian.terjual }}</strong>Pakaian terjual</li>
+      <li><strong>{{ data.notifikasiBaru }}</strong>Notifikasi baru</li>
+        </ul>
 
-    <ul v-else class="ringkasan">
-      <li><strong>{{ data.pakaian.tersedia }}</strong> Pakaian tersedia</li>
-      <li><strong>{{ data.pakaian.dipesan }}</strong> Pakaian dipesan</li>
-      <li><strong>{{ data.pakaian.terjual }}</strong> Pakaian terjual</li>
-      <li><strong>{{ data.notifikasiBaru }}</strong> Notifikasi belum dibaca</li>
-    </ul>
-
-    <div class="aksi">
-      <RouterLink to="/pakaian-rusak/tambah" class="tombol tombol-biru">
-        Tambah Pakaian
-      </RouterLink>
-
-      <RouterLink to="/pakaian-rusak/saya" class="tombol tombol-garis">
-        Pakaian Saya
-      </RouterLink>
-
-      <RouterLink to="/produk" class="tombol tombol-garis">
-        Lihat Produk Upcycling
-      </RouterLink>
-
-      <RouterLink to="/produk-upcycling/transaksi" class="tombol tombol-biru">
-        Keranjang & Pesanan Upcycling
-      </RouterLink>
-
-      <RouterLink to="/jasa-jahit" class="tombol tombol-garis">
-        Cari Jasa Jahit
-      </RouterLink>
-
-      <RouterLink to="/pesanan-jasa" class="tombol tombol-biru">
-        Riwayat Pesanan Jasa Jahit
-      </RouterLink>
-
-      <RouterLink to="/pesanan-pakaian" class="tombol tombol-biru">
-        Pesanan Pakaian Rusak Saya
-      </RouterLink>
+        <section aria-labelledby="judul-pintasan">
+          <h2 id="judul-pintasan" class="trx-judul-seksi">Pintasan</h2>
+          <div class="dash-pintasan">
+            <div v-for="k in kelompok" :key="k.judul" class="trx-kartu">
+              <h3>{{ k.judul }}</h3>
+              <RouterLink v-for="t in k.tautan" :key="t.ke" :to="t.ke" class="tombol" :class="t.utama ? 'tombol-biru' : 'tombol-garis'">
+                {{ t.teks }}
+              </RouterLink>
+            </div>
+          </div>
+        </section>
+      </template>
     </div>
-  </section>
+  </div>
 </template>

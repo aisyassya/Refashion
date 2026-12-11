@@ -1,4 +1,6 @@
+import crypto from 'node:crypto';
 import pool from '../db/pool.js';
+import { galat } from '../lib/galat.js';
 
 export async function lihatKeranjang(pembeliId) {
   const { rows } = await pool.query(
@@ -104,19 +106,14 @@ export async function buatPesananCheckout({
     );
 
     if (items.length === 0) {
-      throw Object.assign(new Error('Keranjang produk upcycling masih kosong'), {
-        statusCode: 400,
-      });
+      throw galat(400, 'Keranjang produk upcycling masih kosong');
     }
 
     const pesananDibuat = [];
 
     for (const item of items) {
       if (item.status === 'arsip' || Number(item.stok) < Number(item.jumlah)) {
-        throw Object.assign(
-          new Error(`Stok produk "${item.nama_produk}" tidak mencukupi`),
-          { statusCode: 400 },
-        );
+        throw galat(400, `Stok produk "${item.nama_produk}" tidak mencukupi`);
       }
 
       const stokSisa = Number(item.stok) - Number(item.jumlah);
@@ -135,7 +132,7 @@ export async function buatPesananCheckout({
       );
 
       const totalHarga = Number(item.harga) * Number(item.jumlah);
-      const kodePesanan = `UP-${Date.now()}-${item.produk_id}`;
+      const kodePesanan = `UP-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
       const { rows: [pesanan] } = await client.query(
         `

@@ -1,6 +1,10 @@
 import { galat } from '../lib/galat.js';
 import * as upcyclingRepo from '../repositories/upcycling.repository.js';
 import * as transaksiRepo from '../repositories/transaksi-upcycling.repository.js';
+import { cobaKirimNotifikasi } from './notifikasi.service.js';
+
+const TAUTAN_TRANSAKSI = '/produk-upcycling/transaksi';
+const rupiah = (n) => `Rp ${Number(n || 0).toLocaleString('id-ID')}`;
 
 const METODE_PEMBAYARAN_VALID = [
   'transfer_bank',
@@ -84,17 +88,16 @@ export async function perbaruiItemKeranjang(pengguna, idParam, data = {}) {
     throw galat(400, 'Jumlah item minimal 1');
   }
 
-  const updated = await transaksiRepo.ubahJumlahKeranjang(id, pengguna.id, jumlah);
-  if (!updated) {
+  const keranjang = await transaksiRepo.lihatKeranjang(pengguna.id);
+  const item = keranjang.find((baris) => Number(baris.id) === id);
+  if (!item) {
     throw galat(404, 'Item keranjang tidak ditemukan');
   }
-
-  const produk = await upcyclingRepo.cariById(updated.produk_id);
-  if (!produk || produk.status !== 'tersedia' || Number(produk.stok) < jumlah) {
-    throw galat(400, 'Jumlah melebihi stok produk yang tersedia');
+  if (item.status !== 'tersedia' || Number(item.stok) < jumlah) {
+    throw galat(400, `Jumlah melebihi stok produk (tersisa ${item.stok})`);
   }
 
-  return updated;
+  return transaksiRepo.ubahJumlahKeranjang(id, pengguna.id, jumlah);
 }
 
 export async function hapusKeranjang(pengguna, idParam) {
@@ -125,13 +128,24 @@ export async function checkoutKeranjang(pengguna, data = {}) {
   const catatan = teks(data.catatan) || null;
   const statusPembayaran = metodePembayaran === 'cod' ? 'menunggu_pembayaran' : 'dibayar';
 
-  return transaksiRepo.buatPesananCheckout({
+  const daftarPesanan = await transaksiRepo.buatPesananCheckout({
     pembeliId: pengguna.id,
     alamatPengiriman,
     metodePembayaran,
     catatan,
     statusPembayaran,
   });
+
+  for (const pesanan of daftarPesanan) {
+    await cobaKirimNotifikasi({
+      penggunaId: pesanan.penjahit_id,
+      judul: 'Pesanan upcycling baru',
+      pesan: `${pengguna.nama} memesan produkmu (${pesanan.kode_pesanan}, ${rupiah(pesanan.total_harga)}). Segera konfirmasi pesanan.`,
+      tautan: TAUTAN_TRANSAKSI,
+    });
+  }
+
+  return daftarPesanan;
 }
 
 export async function konfirmasiPembayaran(pengguna, idParam, data = {}) {
@@ -153,13 +167,31 @@ export async function konfirmasiPembayaran(pengguna, idParam, data = {}) {
   if (!STATUS_PEMBAYARAN_VALID.includes(statusBaru)) {
     throw galat(400, 'Status pembayaran tidak valid');
   }
+  if (pesanan.status_pesanan === 'dibatalkan') {
+    throw galat(409, 'Pesanan sudah dibatalkan');
+  }
+  
+  if (adalahPembeli && !adalahPenjahit) {
+    if (statusBaru !== 'dibayar' || pesanan.metode_pembayaran === 'cod') {
+      throw galat(403, 'Status pembayaran ini hanya bisa diubah oleh penjahit');
+    }
+  }
 
   const terupdate = await transaksiRepo.perbaruiPembayaran(id, {
     statusPembayaran: statusBaru,
   });
 
+  const penerima = adalahPenjahit ? pesanan.pembeli_id : pesanan.penjahit_id;
+  await cobaKirimNotifikasi({
+    penggunaId: penerima,
+    judul: 'Status pembayaran diperbarui',
+    pesan: `Pembayaran pesanan ${pesanan.kode_pesanan} kini: ${statusBaru.replace(/_/g, ' ')}.`,
+    tautan: TAUTAN_TRANSAKSI,
+  });
+
   return terupdate;
 }
+
 export async function daftarPesananSaya(pengguna) {
   pastikanPembeli(pengguna);
   return transaksiRepo.daftarPesananPembeli(pengguna.id);
@@ -199,28 +231,53 @@ export async function ubahStatusPesanan(pengguna, idParam, data = {}) {
       'Status pesanan tidak valid (menunggu_konfirmasi, dikonfirmasi, dikirim, selesai, dibatalkan)',
     );
   }
-
-  if (adalahPenjahit) {
-    if (statusBaru === 'selesai') {
-      throw galat(403, 'Konfirmasi pesanan selesai dilakukan oleh pembeli');
-    }
-  } else if (adalahPembeli) {
-    const bolehPembeli =
-      (statusBaru === 'selesai' && pesanan.status_pesanan === 'dikirim') ||
-      (statusBaru === 'dibatalkan' &&
-        ['menunggu_konfirmasi', 'dikonfirmasi'].includes(pesanan.status_pesanan));
-
-    if (!bolehPembeli) {
-      throw galat(403, 'Pembeli tidak berhak mengubah ke status pesanan tersebut');
-    }
-  } else {
+  if (!adalahPenjahit && !adalahPembeli) {
     throw galat(403, 'Kamu tidak berhak mengubah status pesanan ini');
+  }
+  if (['selesai', 'dibatalkan'].includes(pesanan.status_pesanan)) {
+    throw galat(409, `Pesanan sudah ${pesanan.status_pesanan}, statusnya tidak bisa diubah lagi`);
+  }
+
+  
+  const TRANSISI_PENJAHIT = {
+    menunggu_konfirmasi: ['dikonfirmasi', 'dibatalkan'],
+    dikonfirmasi: ['dikirim', 'dibatalkan'],
+  };
+  const TRANSISI_PEMBELI = {
+    menunggu_konfirmasi: ['dibatalkan'],
+    dikonfirmasi: ['dibatalkan'],
+    dikirim: ['selesai'],
+  };
+  const peranPengubah = adalahPenjahit ? 'penjahit' : 'pembeli';
+  const boleh = (adalahPenjahit ? TRANSISI_PENJAHIT : TRANSISI_PEMBELI)[pesanan.status_pesanan] || [];
+  if (!boleh.includes(statusBaru)) {
+    throw galat(
+      403,
+      statusBaru === 'selesai' && adalahPenjahit
+        ? 'Konfirmasi pesanan selesai dilakukan oleh pembeli'
+        : `Sebagai ${peranPengubah}, kamu tidak bisa mengubah pesanan dari "${pesanan.status_pesanan}" ke "${statusBaru}"`,
+    );
   }
 
   const noResi = teks(data.no_resi ?? data.noResi) || null;
 
-  return transaksiRepo.perbaruiStatusPesanan(id, {
+  const hasil = await transaksiRepo.perbaruiStatusPesanan(id, {
     statusPesanan: statusBaru,
     noResi,
   });
+
+  const LABEL = {
+    dikonfirmasi: 'dikonfirmasi penjahit',
+    dikirim: `dikirim${noResi ? ` (resi ${noResi})` : ''}`,
+    selesai: 'diselesaikan pembeli',
+    dibatalkan: 'dibatalkan',
+  };
+  await cobaKirimNotifikasi({
+    penggunaId: adalahPenjahit ? pesanan.pembeli_id : pesanan.penjahit_id,
+    judul: 'Status pesanan upcycling berubah',
+    pesan: `Pesanan ${pesanan.kode_pesanan} ${LABEL[statusBaru] || statusBaru}.`,
+    tautan: TAUTAN_TRANSAKSI,
+  });
+
+  return hasil;
 }

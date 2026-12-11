@@ -44,6 +44,7 @@ async function keluarAkun() {
         <RouterLink to="/tentang">Tentang Kami</RouterLink>
         <span v-if="pengguna" class="menu-akun">
           <RouterLink :to="`/dashboard/${pengguna.peran}`">Dashboard</RouterLink>
+          <RouterLink to="/pesanan">Pesanan</RouterLink>
           <RouterLink to="/notifikasi">
             Notifikasi
             <span v-if="belumDibaca" class="lencana">{{ belumDibaca }}</span>

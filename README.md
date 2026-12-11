@@ -75,3 +75,13 @@ Butuh Node.js 22 atau lebih baru dan PostgreSQL.
 Pakaian rusak memiliki status tersedia, dipesan, dan terjual. Aksi keranjang (`/keranjang-pakaian`), beli langsung / checkout (`/checkout-pakaian`), dan daftar/status pesanan (`/pesanan-pakaian`) tersedia untuk alur pembelian pakaian rusak oleh penjahit serta pemantauan status pesanan.
 
 Marketplace produk upcycling tersedia di `/produk-upcycling` (dan `/produk`), halaman detail di `/produk-upcycling/:id,` serta tambah/edit/hapus produk hasil upcycling oleh penjahit di  `/produk-upcycling/tambah` dan `/produk-upcycling/:id/edit.`
+
+## Tes alur transaksi
+
+Setelah `npm run dev` berjalan, buka terminal lain lalu jalankan `npm run test:api` (auth dan pakaian rusak) dan `npm run test:transaksi` (keranjang, checkout, status pesanan, stok, notifikasi).
+
+## Catatan pembaruan jasa jahit
+
+Pesanan jasa jahit sekarang memakai foto barang, pilihan pengantaran (antar ke toko atau dijemput driver),
+metode pembayaran, dan harga tetap (harga layanan x jumlah). Setelah memasang pembaruan ini jalankan
+`npm run db:init` sekali agar kolom baru ditambahkan ke database.

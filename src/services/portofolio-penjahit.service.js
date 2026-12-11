@@ -1,4 +1,5 @@
 import { galat } from '../lib/galat.js';
+import { adalahDataJpeg, bacaFotoJpeg } from '../lib/foto.js';
 import * as portofolioRepo from '../repositories/portofolio-penjahit.repository.js';
 
 const KATEGORI_VALID = ['upcycling', 'kustom', 'perbaikan', 'lainnya'];
@@ -16,6 +17,10 @@ function bacaId(nilai, pesan = 'Portofolio tidak ditemukan') {
 function normalisasiFotoUrl(nilai) {
   const raw = teks(nilai);
   if (!raw) return null;
+  if (adalahDataJpeg(raw)) {
+    bacaFotoJpeg(raw); // memeriksa isi dan ukuran (maks 1 MB)
+    return raw;
+  }
   if (/^https?:\/\//i.test(raw) || raw.startsWith('/')) {
     return raw;
   }

@@ -35,17 +35,19 @@ export async function ambilDetailLayananJahit(idParam) {
   return layanan;
 }
 
-export async function tambahLayananJahit(pengguna, data = {}) {
+function pastikanPenjahit(pengguna) {
   if (!pengguna) {
     throw galat(401, 'Autentikasi diperlukan');
   }
   if (pengguna.peran !== 'penjahit') {
-    throw galat(403, 'Hanya akun penjahit yang dapat menambah layanan jahit');
+    throw galat(403, 'Hanya akun penjahit yang dapat mengelola layanan jahit');
   }
+}
 
+function bacaDataLayanan(data = {}) {
   const namaLayanan = teks(data.nama_layanan ?? data.namaLayanan);
-  if (namaLayanan.length < 3) {
-    throw galat(400, 'Nama layanan wajib diisi minimal 3 karakter');
+  if (namaLayanan.length < 3 || namaLayanan.length > 150) {
+    throw galat(400, 'Nama layanan harus 3 sampai 150 karakter');
   }
 
   const deskripsi = teks(data.deskripsi);
@@ -58,20 +60,53 @@ export async function tambahLayananJahit(pengguna, data = {}) {
 
   const estimasiHari = Number(data.estimasi_hari ?? data.estimasiHari ?? 3);
   if (!Number.isInteger(estimasiHari) || estimasiHari < 1 || estimasiHari > 365) {
-    throw galat(400, 'Estimasi hari minimal 1 hari');
+    throw galat(400, 'Estimasi pengerjaan minimal 1 hari dan maksimal 365 hari');
   }
 
   const hargaMulai = Number(data.harga_mulai ?? data.hargaMulai ?? 0);
-  if (!Number.isInteger(hargaMulai) || hargaMulai < 0) {
+  if (!Number.isInteger(hargaMulai) || hargaMulai < 0 || hargaMulai > 2000000000) {
     throw galat(400, 'Harga mulai tidak valid');
   }
 
-  return layananRepo.buatLayananJahit({
-    penjahitId: pengguna.id,
-    namaLayanan,
-    deskripsi,
-    kategori,
-    estimasiHari,
-    hargaMulai,
-  });
+  const status = teks(data.status || 'aktif').toLowerCase();
+  if (!['aktif', 'nonaktif'].includes(status)) {
+    throw galat(400, 'Status layanan harus aktif atau nonaktif');
+  }
+
+  return { namaLayanan, deskripsi, kategori, estimasiHari, hargaMulai, status };
+}
+
+export async function tambahLayananJahit(pengguna, data = {}) {
+  pastikanPenjahit(pengguna);
+  const { status: _status, ...isi } = bacaDataLayanan(data);
+  return layananRepo.buatLayananJahit({ penjahitId: pengguna.id, ...isi });
+}
+
+export async function daftarLayananSaya(pengguna) {
+  pastikanPenjahit(pengguna);
+  return layananRepo.daftarLayananMilikPenjahit(pengguna.id);
+}
+
+export async function ubahLayananJahit(pengguna, idParam, data = {}) {
+  pastikanPenjahit(pengguna);
+  const id = bacaId(idParam);
+  const layanan = await layananRepo.ubahLayananJahit(id, pengguna.id, bacaDataLayanan(data));
+  if (!layanan) {
+    throw galat(404, 'Layanan jahit tidak ditemukan');
+  }
+  return layanan;
+}
+
+export async function hapusLayananJahit(pengguna, idParam) {
+  pastikanPenjahit(pengguna);
+  const id = bacaId(idParam);
+  const milik = await layananRepo.cariLayananMilik(id, pengguna.id);
+  if (!milik) {
+    throw galat(404, 'Layanan jahit tidak ditemukan');
+  }
+  if ((await layananRepo.jumlahPesananLayanan(id)) > 0) {
+    throw galat(409, 'Layanan ini sudah punya pesanan, jadi tidak bisa dihapus. Nonaktifkan saja agar tidak tampil.');
+  }
+  await layananRepo.hapusLayananJahit(id, pengguna.id);
+  return { id };
 }

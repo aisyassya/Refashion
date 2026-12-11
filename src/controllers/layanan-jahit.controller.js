@@ -29,3 +29,30 @@ export async function buatLayananJahit(req, res, next) {
     next(err);
   }
 }
+
+export async function layananSaya(req, res, next) {
+  try {
+    const layanan = await layananService.daftarLayananSaya(req.pengguna);
+    res.json({ layanan });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function ubahLayananJahit(req, res, next) {
+  try {
+    const layanan = await layananService.ubahLayananJahit(req.pengguna, req.params.id, req.body);
+    res.json({ pesan: 'Layanan jahit berhasil diperbarui', layanan });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function hapusLayananJahit(req, res, next) {
+  try {
+    await layananService.hapusLayananJahit(req.pengguna, req.params.id);
+    res.json({ pesan: 'Layanan jahit berhasil dihapus' });
+  } catch (err) {
+    next(err);
+  }
+}

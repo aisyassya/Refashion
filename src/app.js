@@ -20,9 +20,9 @@ import { tanganiError } from './middleware/error.js';
 const app = express();
 
 app.use(helmet());
-// Router pakaian-rusak dipasang SEBELUM express.json() karena memakai batas 2mb sendiri (foto)
+
 app.use('/api/pakaian-rusak', pakaianRoutes);
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
 
 app.get('/', (req, res) => {
   res.json({ status: 'ok', message: 'API Refashion aktif' });
@@ -33,7 +33,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/profil', profilRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/transaksi-pakaian', transaksiPakaianRoutes);
-// Rute transaksi (/keranjang, /pesanan, ...) harus lebih dulu dari rute /:id milik katalog
+
 app.use('/api/produk-upcycling', transaksiUpcyclingRoutes);
 app.use('/api/produk-upcycling', upcyclingRoutes);
 app.use('/api/penjahit', penjahitRoutes);

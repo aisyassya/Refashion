@@ -26,6 +26,10 @@ import DetailPenjahit from '../views/DetailPenjahit.vue';
 import DaftarLayananJahit from '../views/DaftarLayananJahit.vue';
 import DetailLayananJahit from '../views/DetailLayananJahit.vue';
 import TransaksiUpcycling from '../views/TransaksiUpcycling.vue';
+import PesananSaya from '../views/PesananSaya.vue';
+import KelolaLayananJahit from '../views/KelolaLayananJahit.vue';
+import KelolaPortofolio from '../views/KelolaPortofolio.vue';
+import TimKami from '../views/TimKami.vue';
 import { muatSesi, useAuth } from '../composables/useAuth';
 import { periksaAkses } from '../lib/akses';
 
@@ -39,6 +43,7 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
   routes: [
     { path: '/', component: Beranda },
+    { path: '/tim', component: TimKami, meta: { judul: 'Tim Kami' } },
     { path: '/tentang', component: TentangKami, meta: { judul: 'Tentang Kami' } },
     { path: '/cara-kerja', component: CaraKerja, meta: { judul: 'Cara Kerja' } },
 
@@ -64,6 +69,7 @@ const router = createRouter({
     // bagian hanifa: transaksi pakaian rusak & produk upcycling
     { path: '/keranjang-pakaian', component: KeranjangPakaian, meta: { judul: 'Keranjang Pakaian Rusak', ...penjahit } },
     { path: '/checkout-pakaian', component: CheckoutPakaian, meta: { judul: 'Checkout Pakaian Rusak', ...penjahit } },
+    { path: '/pesanan', component: PesananSaya, meta: { judul: 'Pesanan dan Keranjang', ...masukDulu } },
     { path: '/pesanan-pakaian', component: PesananPakaian, meta: { judul: 'Pesanan Pakaian Rusak', ...masukDulu } },
     { path: '/pesanan-jasa', component: PesananJasa, meta: { judul: 'Pesanan Jasa Jahit', ...masukDulu } },
     { path: '/produk', component: ProdukUpcycling, meta: { judul: 'Produk Upcycling' } },
@@ -77,6 +83,8 @@ const router = createRouter({
     { path: '/penjahit', component: DaftarPenjahit, meta: { judul: 'Daftar Penjahit' } },
     { path: '/penjahit/:id', component: DetailPenjahit, meta: { judul: 'Detail Penjahit' } },
     { path: '/layanan-jahit', component: DaftarLayananJahit, meta: { judul: 'Daftar Layanan Jahit' } },
+    { path: '/portofolio/kelola', component: KelolaPortofolio, meta: { judul: 'Kelola Portofolio', ...penjahit } },
+    { path: '/layanan-jahit/kelola', component: KelolaLayananJahit, meta: { judul: 'Kelola Layanan Jahit', ...penjahit } },
     { path: '/layanan-jahit/:id', component: DetailLayananJahit, meta: { judul: 'Detail Layanan Jahit' } },
     { path: '/jasa-jahit', component: DaftarLayananJahit, meta: { judul: 'Jasa Jahit' } },
 

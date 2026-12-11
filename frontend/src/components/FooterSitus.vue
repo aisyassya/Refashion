@@ -22,6 +22,7 @@ const tahun = new Date().getFullYear();
         <h2>Informasi</h2>
         <RouterLink to="/tentang">Tentang Kami</RouterLink>
         <RouterLink to="/cara-kerja">Cara Kerja</RouterLink>
+        <RouterLink to="/tim">Tim Kami</RouterLink>
         <RouterLink to="/daftar">Buat Akun</RouterLink>
       </nav>
     </div>

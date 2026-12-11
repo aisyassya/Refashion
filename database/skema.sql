@@ -194,3 +194,10 @@ CREATE INDEX IF NOT EXISTS idx_pesanan_jasa_pembeli
 
 CREATE INDEX IF NOT EXISTS idx_pesanan_jasa_penjahit
   ON pesanan_jasa (penjahit_id);
+
+-- Pesanan jasa jahit: foto barang, cara pengantaran, dan pembayaran
+ALTER TABLE pesanan_jasa ADD COLUMN IF NOT EXISTS foto_barang BYTEA;
+ALTER TABLE pesanan_jasa ADD COLUMN IF NOT EXISTS metode_pengantaran VARCHAR(20) NOT NULL DEFAULT 'antar_toko';
+ALTER TABLE pesanan_jasa ADD COLUMN IF NOT EXISTS alamat_jemput TEXT;
+ALTER TABLE pesanan_jasa ADD COLUMN IF NOT EXISTS metode_pembayaran VARCHAR(30) NOT NULL DEFAULT 'transfer_bank';
+ALTER TABLE pesanan_jasa ADD COLUMN IF NOT EXISTS status_pembayaran VARCHAR(30) NOT NULL DEFAULT 'menunggu_pembayaran';

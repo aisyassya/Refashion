@@ -1,6 +1,9 @@
 import crypto from 'node:crypto';
 import pool from '../db/pool.js';
 import * as transaksiRepo from '../repositories/transaksi-pakaian.repository.js';
+import { cobaKirimNotifikasi } from './notifikasi.service.js';
+
+const TAUTAN_PESANAN = '/pesanan-pakaian';
 
 const METODE_PEMBAYARAN_VALID = ['transfer_bank', 'transfer', 'e_wallet', 'qris', 'cod'];
 const STATUS_PESANAN_VALID = [
@@ -187,12 +190,24 @@ async function prosesPembuatanPesanan(pengguna, daftarPakaianId, payload, { hapu
   }
 }
 
+async function beritahuPemilik(pengguna, daftarPesanan) {
+  for (const pesanan of daftarPesanan) {
+    await cobaKirimNotifikasi({
+      penggunaId: pesanan.pemilik_id,
+      judul: 'Pakaian rusakmu dipesan',
+      pesan: `${pengguna.nama} memesan pakaianmu (${pesanan.kode_pesanan}). Segera proses pesanannya.`,
+      tautan: TAUTAN_PESANAN,
+    });
+  }
+}
+
 export async function beliLangsung(pengguna, payload = {}) {
   pastikanPenjahit(pengguna);
   const pakaianId = bacaIdPositif(payload.pakaian_id ?? payload.pakaianId, 'ID pakaian rusak');
   const hasil = await prosesPembuatanPesanan(pengguna, [pakaianId], payload, {
     hapusSemuaKeranjang: false,
   });
+  await beritahuPemilik(pengguna, hasil);
   return hasil[0];
 }
 
@@ -213,9 +228,11 @@ export async function checkoutKeranjang(pengguna, payload = {}) {
     }
   }
 
-  return prosesPembuatanPesanan(pengguna, targetIds, payload, {
+  const hasil = await prosesPembuatanPesanan(pengguna, targetIds, payload, {
     hapusSemuaKeranjang: !Array.isArray(payload.pakaian_ids) || payload.pakaian_ids.length === 0,
   });
+  await beritahuPemilik(pengguna, hasil);
+  return hasil;
 }
 
 export async function daftarPesananSaya(pengguna) {
@@ -275,6 +292,34 @@ export async function ubahStatusPesanan(pengguna, pesananIdParam, payload = {}) 
     throw buatGalat('Anda tidak memiliki akses pada pesanan ini', 403);
   }
 
+  if (['selesai', 'dibatalkan'].includes(pesanan.status_pesanan)) {
+    throw buatGalat(`Pesanan sudah ${pesanan.status_pesanan}, statusnya tidak bisa diubah lagi`, 409);
+  }
+
+  
+  const TRANSISI_PEMILIK = {
+    menunggu_konfirmasi: ['diproses', 'dibatalkan'],
+    diproses: ['dikirim', 'dibatalkan'],
+  };
+  const TRANSISI_PENJAHIT = {
+    menunggu_konfirmasi: ['dibatalkan'],
+    diproses: ['dibatalkan'],
+    dikirim: ['selesai'],
+  };
+  const tabel = adalahPemilik ? TRANSISI_PEMILIK : TRANSISI_PENJAHIT;
+  if (statusBaru && statusBaru !== pesanan.status_pesanan) {
+    const boleh = tabel[pesanan.status_pesanan] || [];
+    if (!boleh.includes(statusBaru)) {
+      throw buatGalat(
+        `Kamu tidak bisa mengubah pesanan dari "${pesanan.status_pesanan}" ke "${statusBaru}"`,
+        403,
+      );
+    }
+  }
+  if (statusPembayaranBaru && !adalahPemilik) {
+    throw buatGalat('Status pembayaran hanya bisa diubah oleh pemilik pakaian', 403);
+  }
+
   let statusPembayaranFinal = statusPembayaranBaru;
   if (statusBaru === 'selesai' && pesanan.status_pembayaran === 'menunggu_pembayaran') {
     statusPembayaranFinal = 'dibayar';
@@ -286,8 +331,23 @@ export async function ubahStatusPesanan(pengguna, pesananIdParam, payload = {}) 
     statusPembayaranFinal,
   );
 
-  if (statusBaru === 'dibatalkan' && pesanan.status_pesanan !== 'dibatalkan') {
+  if (statusBaru === 'dibatalkan') {
     await transaksiRepo.ubahStatusPakaianRusak(null, pesanan.pakaian_id, 'tersedia');
+  }
+
+  if (statusBaru && statusBaru !== pesanan.status_pesanan) {
+    const LABEL = {
+      diproses: 'sedang diproses pemilik',
+      dikirim: 'sudah dikirim',
+      selesai: 'diselesaikan pembeli',
+      dibatalkan: 'dibatalkan',
+    };
+    await cobaKirimNotifikasi({
+      penggunaId: adalahPemilik ? pesanan.penjahit_id : pesanan.pemilik_id,
+      judul: 'Status pesanan pakaian rusak berubah',
+      pesan: `Pesanan ${pesanan.kode_pesanan} ${LABEL[statusBaru] || statusBaru}.`,
+      tautan: TAUTAN_PESANAN,
+    });
   }
 
   return diperbarui;

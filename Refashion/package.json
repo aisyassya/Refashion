@@ -1,0 +1,26 @@
+{
+  "name": "refashion-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=.env --watch server.js",
+    "start": "node server.js",
+    "build": "npm --prefix frontend run build",
+    "db:init": "node --env-file=.env scripts/inisialisasi-database.js",
+    "test:api": "node --env-file=.env scripts/uji-api.js",
+    "test:transaksi": "node --env-file=.env scripts/uji-transaksi.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "express": "5.1.0",
+    "express-rate-limit": "8.7.5",
+    "helmet": "8.1.0",
+    "jsonwebtoken": "9.0.3",
+    "multer": "2.0.2",
+    "pg": "8.16.3"
+  }
+}

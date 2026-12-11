@@ -116,31 +116,9 @@ watch(() => route.params.id, muatDetailPenjahit);
       <div class="section-block">
         <h2>Portofolio Karya Penjahit</h2>
 
-        <form v-if="adalahPemilik" class="porto-form" @submit.prevent="tambahPortofolio">
-          <h3>Tambah Karya Portofolio</h3>
-          <div class="form-row">
-            <input v-model="judulPorto" type="text" placeholder="Judul karya (min. 3 karakter)" required />
-            <select v-model="kategoriPorto">
-              <option value="upcycling">Upcycling</option>
-              <option value="kustom">Kustom</option>
-              <option value="perbaikan">Perbaikan</option>
-              <option value="lainnya">Lainnya</option>
-            </select>
-            <input v-model="tahunPorto" type="number" min="1900" max="2100" placeholder="Tahun (opsional)" />
-          </div>
-          <input v-model="fotoUrlPorto" type="text" placeholder="URL Foto karya (opsional, http(s):// atau /...)" />
-          <textarea
-            v-model="deskripsiPorto"
-            rows="3"
-            placeholder="Deskripsi karya, bahan yang digunakan, atau proses jahit (min. 5 karakter)"
-            required
-          />
-          <button type="submit" class="btn-primary" :disabled="submittingPorto">
-            {{ submittingPorto ? 'Menyimpan...' : 'Simpan Portofolio' }}
-          </button>
-          <p v-if="portoMsg" class="info-msg">{{ portoMsg }}</p>
-          <p v-if="portoError" class="err-msg">{{ portoError }}</p>
-        </form>
+        <p v-if="adalahPemilik">
+          <router-link to="/portofolio/kelola" class="btn-primary">Tambah atau hapus karya</router-link>
+        </p>
 
         <div v-if="portofolioList.length === 0" class="state-box">
           Belum ada portofolio karya yang ditampilkan untuk penjahit ini.

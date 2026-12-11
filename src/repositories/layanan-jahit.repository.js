@@ -112,3 +112,44 @@ export async function buatLayananJahit({
   );
   return rows[0];
 }
+
+export async function cariLayananMilik(id, penjahitId) {
+  const { rows } = await pool.query(
+    `SELECT * FROM layanan_jahit WHERE id = $1 AND penjahit_id = $2`,
+    [id, penjahitId],
+  );
+  return rows[0] || null;
+}
+
+export async function ubahLayananJahit(id, penjahitId, {
+  namaLayanan, deskripsi, kategori, estimasiHari, hargaMulai, status,
+}) {
+  const { rows } = await pool.query(
+    `
+    UPDATE layanan_jahit
+    SET nama_layanan = $3, deskripsi = $4, kategori = $5,
+        estimasi_hari = $6, harga_mulai = $7, status = $8,
+        diperbarui_pada = NOW()
+    WHERE id = $1 AND penjahit_id = $2
+    RETURNING *
+    `,
+    [id, penjahitId, namaLayanan, deskripsi, kategori, estimasiHari, hargaMulai, status],
+  );
+  return rows[0] || null;
+}
+
+export async function jumlahPesananLayanan(id) {
+  const { rows } = await pool.query(
+    `SELECT COUNT(*)::int AS jumlah FROM pesanan_jasa WHERE layanan_id = $1`,
+    [id],
+  );
+  return rows[0].jumlah;
+}
+
+export async function hapusLayananJahit(id, penjahitId) {
+  const { rowCount } = await pool.query(
+    `DELETE FROM layanan_jahit WHERE id = $1 AND penjahit_id = $2`,
+    [id, penjahitId],
+  );
+  return rowCount > 0;
+}

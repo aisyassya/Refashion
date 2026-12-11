@@ -1,55 +1,29 @@
-
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { RouterLink } from 'vue-router';
 import { useAuth } from '../composables/useAuth';
 import { api } from '../lib/api';
-import { rupiah } from '../lib/format';
+import { LANGKAH_JASA, METODE_BAYAR, PENGANTARAN, rupiah, tanggalWaktu } from '../lib/format';
+import KepalaTransaksi from '../components/KepalaTransaksi.vue';
+import LencanaStatus from '../components/LencanaStatus.vue';
+import LiniPesanan from '../components/LiniPesanan.vue';
+import FotoPesananJasa from '../components/FotoPesananJasa.vue';
 
 const { pengguna } = useAuth();
-
 const pesananList = ref([]);
 const loading = ref(true);
 const errorMsg = ref('');
-const updatingId = ref(null);
-const hargaBaru = ref({});
+const prosesId = ref(null);
 
-const isPenjahit = () => pengguna.value?.peran === 'penjahit';
+const penjahit = computed(() => pengguna.value?.peran === 'penjahit');
+const FINAL = ['selesai', 'ditolak', 'dibatalkan'];
 
-function formatTanggal(tanggal) {
-  if (!tanggal) return '-';
-  return new Date(tanggal).toLocaleString('id-ID', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
-}
-
-function labelStatus(status) {
-  const labels = {
-    menunggu_konfirmasi: 'Menunggu Konfirmasi',
-    diterima: 'Diterima',
-    ditolak: 'Ditolak',
-    dikerjakan: 'Sedang Dikerjakan',
-    selesai: 'Selesai',
-    dibatalkan: 'Dibatalkan',
-  };
-  return labels[status] || status;
-}
-
-async function muatPesanan() {
+async function muat() {
   loading.value = true;
   errorMsg.value = '';
-
   try {
     const data = await api('/pesanan-jasa');
-    pesananList.value = Array.isArray(data.pesanan)
-      ? data.pesanan
-      : Array.isArray(data)
-        ? data
-        : [];
-
-    for (const item of pesananList.value) {
-      hargaBaru.value[item.id] = item.estimasi_harga;
-    }
+    pesananList.value = Array.isArray(data.pesanan) ? data.pesanan : [];
   } catch (err) {
     errorMsg.value = err.message || 'Gagal memuat pesanan jasa';
   } finally {
@@ -57,331 +31,100 @@ async function muatPesanan() {
   }
 }
 
-async function ubahStatus(pesanan, status) {
-  updatingId.value = pesanan.id;
+async function kirimPerubahan(pesanan, url, body) {
+  prosesId.value = pesanan.id;
   errorMsg.value = '';
-
   try {
-    const body = { status };
-
-    if (status === 'diterima') {
-      const harga = Number(hargaBaru.value[pesanan.id]);
-
-      if (!Number.isInteger(harga) || harga < 0) {
-        errorMsg.value = 'Estimasi harga harus berupa angka minimal 0.';
-        return;
-      }
-
-      body.estimasi_harga = harga;
-    }
-
-    await api(`/pesanan-jasa/${pesanan.id}/status`, {
-      method: 'PATCH',
-      body,
-    });
-
-    await muatPesanan();
+    const data = await api(`/pesanan-jasa/${pesanan.id}/${url}`, { method: 'PATCH', body });
+    pesananList.value = pesananList.value.map((p) => (p.id === pesanan.id ? { ...p, ...data.pesanan } : p));
   } catch (err) {
     errorMsg.value = err.message || 'Gagal memperbarui pesanan';
   } finally {
-    updatingId.value = null;
+    prosesId.value = null;
   }
 }
+const ubahStatus = (p, status) => kirimPerubahan(p, 'status', { status });
+const tandaiBayar = (p) => kirimPerubahan(p, 'pembayaran', { status_pembayaran: 'dibayar' });
 
-onMounted(muatPesanan);
+onMounted(muat);
 </script>
 
 <template>
-  <section class="pesanan-page">
-    <header class="page-header">
-      <div>
-        <h1>Pesanan Jasa Jahit</h1>
-        <p>
-          Kelola pesanan dan pantau proses pengerjaan jasa jahit.
-        </p>
+  <div>
+    <KepalaTransaksi
+      :judul="penjahit ? 'Pesanan jasa jahit' : 'Riwayat jasa jahit'"
+      :deskripsi="penjahit ? 'Periksa foto barang, terima atau tolak, lalu kerjakan.' : 'Pantau pesanan jasa jahit yang kamu buat.'"
+    >
+      <RouterLink v-if="!penjahit" to="/jasa-jahit" class="tombol tombol-kuning">Cari jasa jahit</RouterLink>
+    </KepalaTransaksi>
+
+    <div class="wadah trx-halaman">
+      <p v-if="errorMsg" class="trx-galat" role="alert">{{ errorMsg }}</p>
+      <p v-if="loading" role="status">Memuat pesanan...</p>
+
+      <div v-else-if="pesananList.length === 0" class="trx-kosong">
+        <img src="/img/jahit.svg" alt="" />
+        <h2>Belum ada pesanan jasa</h2>
+        <p v-if="penjahit">Pesanan akan muncul di sini setelah pembeli memesan layananmu.</p>
+        <p v-else>Pilih layanan jahit, unggah foto barangmu, lalu kirim pesanan.</p>
+        <RouterLink v-if="penjahit" to="/layanan-jahit/kelola" class="tombol tombol-biru">Kelola layanan</RouterLink>
+        <RouterLink v-else to="/jasa-jahit" class="tombol tombol-biru">Cari jasa jahit</RouterLink>
       </div>
-      <router-link
-        v-if="!isPenjahit()"
-        to="/layanan-jahit"
-        class="btn-secondary"
-      >
-        Cari Layanan Jahit
-      </router-link>
-    </header>
 
-    <div v-if="errorMsg" class="alert-error" role="alert">
-      {{ errorMsg }}
+      <ul v-else class="trx-daftar">
+        <li v-for="p in pesananList" :key="p.id" class="trx-kartu pesanan-jasa">
+          <div class="jasa-baris">
+            <FotoPesananJasa v-if="p.ada_foto" :pesanan-id="p.id" />
+            <div class="jasa-isi">
+              <div class="jasa-judul">
+                <h2>{{ p.nama_layanan }}</h2>
+                <LencanaStatus :status="p.status" />
+              </div>
+              <p class="jasa-meta">
+                {{ penjahit ? `Pemesan: ${p.nama_pembeli}` : `Penjahit: ${p.nama_penjahit}` }}
+                · {{ tanggalWaktu(p.dibuat_pada) }}
+              </p>
+              <p><strong>Permintaan:</strong> {{ p.catatan_permintaan }}</p>
+              <p v-if="p.catatan_ukuran"><strong>Ukuran:</strong> {{ p.catatan_ukuran }}</p>
+              <p><strong>Jumlah:</strong> {{ p.jumlah }} barang</p>
+              <p>
+                <strong>Pengantaran:</strong> {{ PENGANTARAN[p.metode_pengantaran]?.judul }}
+                <template v-if="p.metode_pengantaran === 'driver'"><br />Jemput di: {{ p.alamat_jemput }}</template>
+                <template v-else-if="!penjahit"><br />Alamat toko: {{ p.alamat_penjahit || 'hubungi penjahit' }}</template>
+              </p>
+              <p v-if="penjahit || p.no_hp_penjahit" class="jasa-meta">
+                Kontak: {{ penjahit ? p.no_hp_pembeli : p.no_hp_penjahit }}
+              </p>
+            </div>
+            <div class="jasa-harga">
+              <span>Total</span>
+              <strong>{{ rupiah(p.total_harga) }}</strong>
+              <template v-if="!['ditolak', 'dibatalkan'].includes(p.status)">
+                <LencanaStatus :status="p.status_pembayaran" jenis="bayar" />
+                <small>{{ METODE_BAYAR[p.metode_pembayaran] }}</small>
+              </template>
+            </div>
+          </div>
+
+          <LiniPesanan v-if="!['ditolak', 'dibatalkan'].includes(p.status)" :langkah="LANGKAH_JASA" :status="p.status" />
+
+          <div v-if="!FINAL.includes(p.status) || (p.status === 'selesai' && p.status_pembayaran !== 'dibayar' && penjahit)" class="pesanan-aksi">
+            <template v-if="penjahit">
+              <template v-if="p.status === 'menunggu_konfirmasi'">
+                <button type="button" class="tombol tombol-biru tombol-kecil" :disabled="prosesId === p.id" @click="ubahStatus(p, 'diterima')">Terima pesanan</button>
+                <button type="button" class="tombol-teks" :disabled="prosesId === p.id" @click="ubahStatus(p, 'ditolak')">Tolak</button>
+              </template>
+              <button v-else-if="p.status === 'diterima'" type="button" class="tombol tombol-biru tombol-kecil" :disabled="prosesId === p.id" @click="ubahStatus(p, 'dikerjakan')">Mulai kerjakan</button>
+              <button v-else-if="p.status === 'dikerjakan'" type="button" class="tombol tombol-biru tombol-kecil" :disabled="prosesId === p.id" @click="ubahStatus(p, 'selesai')">Tandai selesai</button>
+              <button v-if="p.status_pembayaran !== 'dibayar' && !['ditolak', 'dibatalkan'].includes(p.status)" type="button" class="tombol tombol-garis tombol-kecil" :disabled="prosesId === p.id" @click="tandaiBayar(p)">Konfirmasi pembayaran diterima</button>
+            </template>
+            <template v-else>
+              <button v-if="p.status_pembayaran !== 'dibayar' && p.metode_pembayaran !== 'cod'" type="button" class="tombol tombol-biru tombol-kecil" :disabled="prosesId === p.id" @click="tandaiBayar(p)">Saya sudah bayar</button>
+              <button v-if="['menunggu_konfirmasi', 'diterima'].includes(p.status)" type="button" class="tombol-teks" :disabled="prosesId === p.id" @click="ubahStatus(p, 'dibatalkan')">Batalkan pesanan</button>
+            </template>
+          </div>
+        </li>
+      </ul>
     </div>
-
-    <div v-if="loading" class="state-box">
-      Memuat daftar pesanan...
-    </div>
-
-    <div v-else-if="pesananList.length === 0" class="state-box">
-      <p>Belum ada pesanan jasa jahit.</p>
-    </div>
-
-    <div v-else class="pesanan-list">
-      <article
-        v-for="pesanan in pesananList"
-        :key="pesanan.id"
-        class="pesanan-card"
-      >
-        <div class="pesanan-top">
-          <div>
-            <span class="kode">Pesanan #{{ pesanan.id }}</span>
-            <h3>{{ pesanan.nama_layanan }}</h3>
-            <p class="tanggal">
-              Dibuat: {{ formatTanggal(pesanan.dibuat_pada) }}
-            </p>
-          </div>
-
-          <span class="badge">
-            {{ labelStatus(pesanan.status) }}
-          </span>
-        </div>
-
-        <div class="pesanan-meta">
-          <div>
-            <strong>Kategori:</strong> {{ pesanan.kategori || '-' }}
-          </div>
-          <div>
-            <strong>Jumlah:</strong> {{ pesanan.jumlah }}
-          </div>
-          <div>
-            <strong>Estimasi pengerjaan:</strong>
-            {{ pesanan.estimasi_hari || '-' }} hari
-          </div>
-          <div>
-            <strong>Estimasi harga:</strong>
-            {{ rupiah(pesanan.estimasi_harga) }}
-          </div>
-        </div>
-
-        <div v-if="isPenjahit()" class="detail-orang">
-          <p><strong>Pemesan:</strong> {{ pesanan.nama_pembeli }}</p>
-          <p><strong>No. HP:</strong> {{ pesanan.no_hp_pembeli || '-' }}</p>
-          <p><strong>Alamat:</strong> {{ pesanan.alamat_pembeli || '-' }}</p>
-        </div>
-
-        <div v-else class="detail-orang">
-          <p><strong>Penjahit:</strong> {{ pesanan.nama_penjahit }}</p>
-          <p><strong>No. HP:</strong> {{ pesanan.no_hp_penjahit || '-' }}</p>
-        </div>
-
-        <p class="catatan">
-          <strong>Permintaan:</strong>
-          {{ pesanan.catatan_permintaan }}
-        </p>
-
-        <p v-if="pesanan.catatan_ukuran" class="catatan">
-          <strong>Catatan ukuran:</strong>
-          {{ pesanan.catatan_ukuran }}
-        </p>
-
-        <div
-          v-if="isPenjahit() && pesanan.status === 'menunggu_konfirmasi'"
-          class="aksi"
-        >
-          <label :for="`harga-${pesanan.id}`">
-            Estimasi harga baru (Rp)
-          </label>
-          <input
-            :id="`harga-${pesanan.id}`"
-            v-model.number="hargaBaru[pesanan.id]"
-            type="number"
-            min="0"
-            step="1"
-          />
-
-          <button
-            class="btn-primary"
-            :disabled="updatingId === pesanan.id"
-            @click="ubahStatus(pesanan, 'diterima')"
-          >
-            Terima Pesanan
-          </button>
-
-          <button
-            class="btn-danger"
-            :disabled="updatingId === pesanan.id"
-            @click="ubahStatus(pesanan, 'ditolak')"
-          >
-            Tolak Pesanan
-          </button>
-        </div>
-
-        <div
-          v-if="isPenjahit() && pesanan.status === 'diterima'"
-          class="aksi"
-        >
-          <button
-            class="btn-primary"
-            :disabled="updatingId === pesanan.id"
-            @click="ubahStatus(pesanan, 'dikerjakan')"
-          >
-            Mulai Pengerjaan
-          </button>
-        </div>
-
-        <div
-          v-if="isPenjahit() && pesanan.status === 'dikerjakan'"
-          class="aksi"
-        >
-          <button
-            class="btn-primary"
-            :disabled="updatingId === pesanan.id"
-            @click="ubahStatus(pesanan, 'selesai')"
-          >
-            Tandai Selesai
-          </button>
-        </div>
-      </article>
-    </div>
-  </section>
+  </div>
 </template>
-
-<style scoped>
-.pesanan-page {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px 16px;
-}
-
-.page-header,
-.pesanan-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.page-header h1 {
-  margin: 0 0 6px;
-}
-
-.page-header p,
-.tanggal {
-  color: #64748b;
-}
-
-.pesanan-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.pesanan-card,
-.state-box {
-  padding: 18px;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  background: white;
-}
-
-.kode,
-.tanggal {
-  font-size: 0.85rem;
-  color: #64748b;
-}
-
-.badge {
-  padding: 6px 10px;
-  border-radius: 20px;
-  background: #e0f2fe;
-  color: #075985;
-  font-size: 0.8rem;
-}
-
-.pesanan-meta {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 16px 0;
-}
-
-.detail-orang,
-.catatan {
-  color: #334155;
-  font-size: 0.9rem;
-}
-
-.aksi {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid #e2e8f0;
-}
-
-.aksi label {
-  width: 100%;
-}
-
-.aksi input {
-  max-width: 220px;
-  padding: 9px;
-  border: 1px solid #cbd5e1;
-  border-radius: 7px;
-}
-
-.btn-primary,
-.btn-secondary,
-.btn-danger {
-  display: inline-flex;
-  padding: 9px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-  text-decoration: none;
-  border: 1px solid transparent;
-}
-
-.btn-primary {
-  background: #0f172a;
-  color: white;
-}
-
-.btn-secondary {
-  background: white;
-  color: #0f172a;
-  border-color: #cbd5e1;
-}
-
-.btn-danger {
-  background: white;
-  color: #b91c1c;
-  border-color: #fecaca;
-}
-
-.alert-error {
-  padding: 12px;
-  margin-bottom: 14px;
-  background: #fef2f2;
-  color: #b91c1c;
-  border-radius: 8px;
-}
-
-.state-box {
-  text-align: center;
-  padding: 30px;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-@media (max-width: 640px) {
-  .page-header,
-  .pesanan-top {
-    flex-direction: column;
-  }
-
-  .pesanan-meta {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

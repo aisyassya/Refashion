@@ -6,6 +6,9 @@ import {
   konfirmasiPembayaranApi,
   ubahStatusPesananApi,
 } from '../api/upcyclingTransaksi';
+import { LANGKAH_UPCYCLING, METODE_BAYAR, tanggalWaktu } from '../lib/format';
+import LencanaStatus from './LencanaStatus.vue';
+import LiniPesanan from './LiniPesanan.vue';
 
 const props = defineProps({
   mode: {
@@ -76,103 +79,106 @@ defineExpose({ muatData });
 </script>
 
 <template>
-  <div class="box">
-    <h2>
-      {{ mode === 'penjahit' ? 'Riwayat Penjualan Upcycling' : 'Pesanan Saya (Upcycling)' }}
+  <section class="trx-kolom" aria-labelledby="judul-pesanan-up">
+    <h2 id="judul-pesanan-up" class="trx-judul-seksi">
+      {{ mode === 'penjahit' ? 'Pesanan masuk' : 'Pesanan saya' }}
     </h2>
 
-    <p v-if="pesanError" class="error">{{ pesanError }}</p>
-    <p v-if="loading">Memuat data...</p>
-    <p v-else-if="daftar.length === 0">Belum ada data transaksi.</p>
+    <p v-if="pesanError" class="trx-galat" role="alert">{{ pesanError }}</p>
+    <p v-if="loading" role="status">Memuat pesanan...</p>
 
-    <div v-else class="list">
-      <div v-for="p in daftar" :key="p.id" class="card">
-        <div class="head">
-          <strong>{{ p.kode_pesanan }}</strong>
-          <span>Total: <strong>{{ formatRupiah(p.total_harga) }}</strong></span>
-        </div>
-
-        <div class="meta">
-          <span v-if="mode === 'pembeli'">Penjahit: {{ p.nama_penjahit }}</span>
-          <span v-else>Pembeli: {{ p.nama_pembeli }} ({{ p.no_hp_pembeli || '-' }})</span>
-          <span>Pembayaran: <strong>{{ p.status_pembayaran }}</strong> ({{ p.metode_pembayaran }})</span>
-          <span>Status Pesanan: <strong>{{ p.status_pesanan }}</strong></span>
-          <span v-if="p.no_resi">Resi: <strong>{{ p.no_resi }}</strong></span>
-        </div>
-
-        <ul class="items">
-          <li v-for="it in p.items" :key="it.id">
-            {{ it.nama_produk }} — {{ it.jumlah }} x {{ formatRupiah(it.harga_satuan) }} = {{ formatRupiah(it.subtotal) }}
-          </li>
-        </ul>
-
-        <div class="actions">
-          <button
-            v-if="mode === 'pembeli' && p.status_pembayaran === 'menunggu_pembayaran'"
-            type="button"
-            @click="bayarSekarang(p.id)"
-          >
-            Konfirmasi Bayar
-          </button>
-
-          <template v-if="mode === 'penjahit'">
-            <input
-              v-model="resiInput[p.id]"
-              type="text"
-              placeholder="Nomor resi (opsional)"
-            />
-            <button
-              v-if="p.status_pesanan === 'menunggu_konfirmasi'"
-              type="button"
-              @click="updateStatus(p.id, 'dikonfirmasi')"
-            >
-              Konfirmasi
-            </button>
-            <button
-              v-if="['menunggu_konfirmasi', 'dikonfirmasi'].includes(p.status_pesanan)"
-              type="button"
-              @click="updateStatus(p.id, 'dikirim')"
-            >
-              Kirim Pesanan
-            </button>
-            <button
-              v-if="['menunggu_konfirmasi', 'dikonfirmasi'].includes(p.status_pesanan)"
-              type="button"
-              @click="updateStatus(p.id, 'dibatalkan')"
-            >
-              Batalkan
-            </button>
-          </template>
-
-          <template v-if="mode === 'pembeli'">
-            <button
-              v-if="p.status_pesanan === 'dikirim'"
-              type="button"
-              @click="updateStatus(p.id, 'selesai')"
-            >
-              Pesanan Diterima (Selesai)
-            </button>
-            <button
-              v-if="['menunggu_konfirmasi', 'dikonfirmasi'].includes(p.status_pesanan)"
-              type="button"
-              @click="updateStatus(p.id, 'dibatalkan')"
-            >
-              Batalkan Pesanan
-            </button>
-          </template>
-        </div>
-      </div>
+    <div v-else-if="daftar.length === 0" class="trx-kosong">
+      <h2>Belum ada pesanan</h2>
+      <p>{{ mode === 'penjahit' ? 'Pesanan dari pembeli akan muncul di sini.' : 'Pesanan yang sudah kamu checkout akan muncul di sini.' }}</p>
     </div>
-  </div>
-</template>
 
-<style scoped>
-.box { border: 1px solid #ddd; padding: 16px; border-radius: 8px; }
-.list { display: flex; flex-direction: column; gap: 12px; }
-.card { border: 1px solid #e5e7eb; padding: 12px; border-radius: 6px; }
-.head { display: flex; justify-content: space-between; margin-bottom: 6px; }
-.meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.9rem; color: #4b5563; margin-bottom: 8px; }
-.items { margin: 0 0 10px 18px; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.error { color: #b91c1c; }
-</style>
+    <ul v-else class="trx-daftar">
+      <li v-for="p in daftar" :key="p.id">
+        <article class="pesanan">
+          <header class="pesanan-kepala">
+            <strong>{{ p.kode_pesanan }}</strong>
+            <LencanaStatus :status="p.status_pesanan" />
+          </header>
+
+          <div class="pesanan-badan">
+            <p class="pesanan-sub">
+              {{ mode === 'pembeli' ? `Dibuat oleh ${p.nama_penjahit}` : `Dipesan oleh ${p.nama_pembeli}` }}
+              &middot; {{ tanggalWaktu(p.dibuat_pada) }}
+            </p>
+
+            <p v-if="p.status_pesanan === 'dibatalkan'" class="pesanan-batal-info">
+              Pesanan dibatalkan. Stok produk sudah dikembalikan.
+            </p>
+            <LiniPesanan v-else :langkah="LANGKAH_UPCYCLING" :status="p.status_pesanan" />
+
+            <ul class="pesanan-barang">
+              <li v-for="it in p.items" :key="it.id">
+                <span>{{ it.nama_produk }} &times; {{ it.jumlah }}</span>
+                <span>{{ formatRupiah(it.subtotal) }}</span>
+              </li>
+            </ul>
+
+            <dl class="pesanan-rincian">
+              <div v-if="mode === 'penjahit'">
+                <dt>Kontak pembeli</dt>
+                <dd>{{ p.no_hp_pembeli || 'Belum mengisi nomor HP' }}</dd>
+              </div>
+              <div>
+                <dt>Pembayaran</dt>
+                <dd>
+                  {{ METODE_BAYAR[p.metode_pembayaran] || p.metode_pembayaran }}
+                  <LencanaStatus :status="p.status_pembayaran" jenis="bayar" />
+                </dd>
+              </div>
+              <div>
+                <dt>Alamat pengiriman</dt>
+                <dd>{{ p.alamat_pengiriman }}</dd>
+              </div>
+              <div v-if="p.no_resi">
+                <dt>Nomor resi</dt>
+                <dd>{{ p.no_resi }}</dd>
+              </div>
+            </dl>
+
+            <p v-if="p.catatan" class="pesanan-catatan"><strong>Catatan:</strong> {{ p.catatan }}</p>
+
+            <div class="pesanan-total">
+              <span>Total</span>
+              <strong>{{ formatRupiah(p.total_harga) }}</strong>
+            </div>
+
+            <div class="pesanan-aksi">
+              <template v-if="mode === 'penjahit'">
+                <button v-if="p.status_pembayaran === 'menunggu_pembayaran' && p.status_pesanan !== 'dibatalkan'" type="button" class="tombol tombol-kuning tombol-kecil" @click="bayarSekarang(p.id)">
+                  Tandai sudah dibayar
+                </button>
+                <button v-if="p.status_pesanan === 'menunggu_konfirmasi'" type="button" class="tombol tombol-biru tombol-kecil" @click="updateStatus(p.id, 'dikonfirmasi')">
+                  Konfirmasi pesanan
+                </button>
+                <template v-if="p.status_pesanan === 'dikonfirmasi'">
+                  <input v-model="resiInput[p.id]" type="text" placeholder="Nomor resi (boleh dikosongkan)" :aria-label="`Nomor resi ${p.kode_pesanan}`" />
+                  <button type="button" class="tombol tombol-biru tombol-kecil" @click="updateStatus(p.id, 'dikirim')">Tandai sudah dikirim</button>
+                </template>
+                <button v-if="['menunggu_konfirmasi', 'dikonfirmasi'].includes(p.status_pesanan)" type="button" class="tombol tombol-garis tombol-kecil" @click="updateStatus(p.id, 'dibatalkan')">
+                  Batalkan
+                </button>
+              </template>
+
+              <template v-else>
+                <button v-if="p.status_pembayaran === 'menunggu_pembayaran' && p.metode_pembayaran !== 'cod' && p.status_pesanan !== 'dibatalkan'" type="button" class="tombol tombol-kuning tombol-kecil" @click="bayarSekarang(p.id)">
+                  Saya sudah bayar
+                </button>
+                <button v-if="p.status_pesanan === 'dikirim'" type="button" class="tombol tombol-kuning tombol-kecil" @click="updateStatus(p.id, 'selesai')">
+                  Pesanan sudah kuterima
+                </button>
+                <button v-if="['menunggu_konfirmasi', 'dikonfirmasi'].includes(p.status_pesanan)" type="button" class="tombol tombol-garis tombol-kecil" @click="updateStatus(p.id, 'dibatalkan')">
+                  Batalkan pesanan
+                </button>
+              </template>
+            </div>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </section>
+</template>

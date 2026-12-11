@@ -46,3 +46,9 @@ export async function api(url, { method = 'GET', body } = {}) {
   }
   return data;
 }
+
+export async function ambilGambarBlob(url) {
+  const respons = await fetch(`/api${url}`, { headers: { Authorization: `Bearer ${ambilToken()}` } });
+  if (!respons.ok) throw new Error('Foto tidak bisa dimuat.');
+  return URL.createObjectURL(await respons.blob());
+}
