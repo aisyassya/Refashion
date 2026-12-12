@@ -296,7 +296,6 @@ export async function ubahStatusPesanan(pengguna, pesananIdParam, payload = {}) 
     throw buatGalat(`Pesanan sudah ${pesanan.status_pesanan}, statusnya tidak bisa diubah lagi`, 409);
   }
 
-  
   const TRANSISI_PEMILIK = {
     menunggu_konfirmasi: ['diproses', 'dibatalkan'],
     diproses: ['dikirim', 'dibatalkan'],

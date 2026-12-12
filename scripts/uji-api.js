@@ -1,4 +1,3 @@
-// Uji bagian aisyah`.
 import assert from 'node:assert/strict';
 import pool from '../src/db/pool.js';
 
@@ -119,7 +118,7 @@ try {
     cek(await minta('GET', `/pakaian-rusak/${idPakaian}`), 404);
   });
 } finally {
-  // Hanya menghapus akun uji yang dibuat pada percobaan ini
+
   await pool.query('DELETE FROM pengguna WHERE email = ANY($1)', [['pembeli', 'lain', 'penjahit'].map(email)]);
   await pool.end();
 }

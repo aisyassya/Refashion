@@ -13,7 +13,7 @@ import LiniPesanan from './LiniPesanan.vue';
 const props = defineProps({
   mode: {
     type: String,
-    default: 'pembeli', // 'pembeli' | 'penjahit'
+    default: 'pembeli',
   },
 });
 

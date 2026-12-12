@@ -4,8 +4,8 @@ import { rupiah } from '../lib/format';
 
 const props = defineProps({
   judul: { type: String, required: true },
-  data: { type: Object, required: true }, // { selesai, berjalan, jumlah, sumber, bulanan: [{bulan, total}] }
-  tema: { type: String, default: 'jual' }, // 'jual' | 'beli'
+  data: { type: Object, required: true },
+  tema: { type: String, default: 'jual' },
   istilah: { type: String, default: 'Penjualan' },
   kosong: { type: String, default: 'Belum ada transaksi.' },
 });

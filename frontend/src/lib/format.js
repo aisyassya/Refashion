@@ -8,7 +8,6 @@ export const rupiah = (angka) => format.format(angka);
 
 export const LABEL_STATUS = { tersedia: 'Tersedia', dipesan: 'Dipesan', terjual: 'Terjual' };
 
-
 export const STATUS_PESANAN = {
   menunggu_konfirmasi: { label: 'Menunggu konfirmasi', kelas: 'st-menunggu' },
   diproses: { label: 'Diproses', kelas: 'st-proses' },

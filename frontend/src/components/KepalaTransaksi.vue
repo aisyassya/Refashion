@@ -4,7 +4,7 @@ import LangkahTransaksi from './LangkahTransaksi.vue';
 defineProps({
   judul: { type: String, required: true },
   deskripsi: { type: String, default: '' },
-  
+
   langkah: { type: Number, default: null },
 });
 </script>

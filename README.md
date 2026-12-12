@@ -6,22 +6,26 @@ Marketplace fashion berkelanjutan berbasis upcycling dan jasa penjahit.
 
 ## Menjalankan di laptop
 
-Butuh Node.js 22 atau lebih baru dan PostgreSQL.
+Butuh Node.js 22.9 atau lebih baru dan PostgreSQL.
 
 1. Buat database PostgreSQL bernama `refashion`.
 2. Salin `.env.example` menjadi `.env`, lalu isi:
   - `DATABASE_URL`: user, password, dan port PostgreSQL di laptopmu
   - `JWT_SECRET`: teks acak minimal 32 karakter. Buat dengan
-     `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
-3. `npm install` lalu `npm --prefix frontend install`
+     `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`
+3. `npm ci` lalu `npm --prefix frontend ci --include=dev`
 4. `npm run db:init`
 5. Terminal 1: `npm run dev`
 6. Terminal 2: `npm --prefix frontend run dev`
 7. Buka http://localhost:5173
 
+Menjalankan hasil build seperti di server: `npm run build` lalu `npm run start:local`, buka http://127.0.0.1:3000.
+`npm start` juga membaca `.env` jika file itu ada.
+
 ## Pengujian
 
-- `npm run test:api` (server harus sedang jalan; pakai database lokal)
+- `npm run test:api` dan `npm run test:transaksi` (server harus sedang jalan; pakai database lokal)
+- `npm run deploy:test -- URL` memeriksa layanan yang sudah berjalan tanpa menulis data
 - `npm run build` untuk memastikan tampilan bisa dibangun
 
 ## Struktur folder
@@ -85,3 +89,8 @@ Setelah `npm run dev` berjalan, buka terminal lain lalu jalankan `npm run test:a
 Pesanan jasa jahit sekarang memakai foto barang, pilihan pengantaran (antar ke toko atau dijemput driver),
 metode pembayaran, dan harga tetap (harga layanan x jumlah). Setelah memasang pembaruan ini jalankan
 `npm run db:init` sekali agar kolom baru ditambahkan ke database.
+
+## Deployment
+
+Panduan lengkap (Neon + Railway) ada di `docs/PANDUAN-DEPLOY.md`. Template catatan pengujian ada di `docs/MATRIKS-PENGUJIAN.md`.
+Perintah penting: `npm run build`, `npm start`, `npm run db:init:cloud`, `npm run deploy:test -- URL`.

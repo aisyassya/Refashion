@@ -17,7 +17,7 @@ const loading = ref(true);
 const proses = ref(false);
 const galat = ref('');
 const sukses = ref('');
-const sedangUbah = ref(null); // id layanan yang diedit, null = tambah baru
+const sedangUbah = ref(null);
 
 const kosong = () => ({ nama_layanan: '', deskripsi: '', kategori: 'perbaikan', estimasi_hari: 3, harga_mulai: 0, status: 'aktif' });
 const form = ref(kosong());

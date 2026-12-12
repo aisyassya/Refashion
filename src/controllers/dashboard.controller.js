@@ -1,6 +1,5 @@
 import * as repo from '../repositories/dashboard.repository.js';
 
-
 export async function ringkasanKeuangan(penggunaId, sekarang = new Date()) {
   const rows = await repo.transaksiKeuangan(penggunaId);
   const bulanKosong = () => {

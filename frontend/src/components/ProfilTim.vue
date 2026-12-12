@@ -1,16 +1,15 @@
 <script setup>
 import { ref } from 'vue';
 
-
 const anggota = [
   { nama: 'Aisyah Ramadani', nim: '23367002', foto: '/tim/aisyah.jpg',
-    kontribusi: ['Beranda, navbar, footer, tentang kami, cara kerja', 'Login, register, profil, dan hak akses', 'Dashboard, notifikasi, marketplace pakaian rusak', 'Integrasi dan pengembangan lanjutan'] },
+    kontribusi: ['Beranda, navbar, footer, tentang kami, cara kerja', 'Login, register, profil, dan hak akses', 'Dashboard, notifikasi, marketplace pakaian rusak', 'Pengujian dan deployment website'] },
   { nama: 'Hanifa Nurul Khaira', nim: '23367027', foto: '/tim/hanifa.jpg',
     kontribusi: ['Unggah pakaian rusak untuk dijual', 'Keranjang, checkout, dan pesanan pakaian rusak', 'Marketplace dan detail produk upcycling', 'Tambah, ubah, hapus produk upcycling'] },
   { nama: 'Reza Febriani', nim: '23367046', foto: '/tim/reza.jpeg',
     kontribusi: ['Stok, keranjang, checkout produk upcycling', 'Pesanan, pengiriman, dan riwayat penjualan', 'Daftar penjahit, layanan, dan portofolio', 'Form pemesanan jasa jahit'] },
   { nama: 'Dhiaq Ulhaq Zikri', nim: '23367014', foto: '/tim/zikri.jpeg',
-    kontribusi: ['Pesanan masuk dan dashboard pengerjaan', 'Terima atau tolak pesanan jasa', 'Status pengerjaan dan estimasi harga', 'Pengujian dan deployment website'] },
+    kontribusi: ['Pesanan masuk dan dashboard pengerjaan', 'Terima atau tolak pesanan jasa', 'Status pengerjaan dan estimasi harga'] },
 ];
 
 const gagal = ref({});

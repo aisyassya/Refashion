@@ -19,15 +19,30 @@ import { tanganiError } from './middleware/error.js';
 
 const app = express();
 
-app.use(helmet());
+const produksi = process.env.NODE_ENV === 'production';
+const lompatan = process.env.TRUST_PROXY_HOPS ?? (produksi || process.env.RAILWAY_ENVIRONMENT_NAME ? '1' : '0');
+if (!['0', '1', '2'].includes(lompatan)) {
+  throw new Error('TRUST_PROXY_HOPS wajib 0, 1, atau 2.');
+}
+app.set('trust proxy', Number(lompatan));
+app.disable('x-powered-by');
+
+const lewatProxy = Number(lompatan) > 0;
+
+app.use(helmet({
+  strictTransportSecurity: lewatProxy ? { maxAge: 15552000, includeSubDomains: false } : false,
+  contentSecurityPolicy: {
+    directives: {
+      'img-src': ["'self'", 'data:', 'blob:'],
+      upgradeInsecureRequests: lewatProxy ? [] : null,
+    },
+  },
+}));
 
 app.use('/api/pakaian-rusak', pakaianRoutes);
 app.use(express.json({ limit: '2mb' }));
 
-app.get('/', (req, res) => {
-  res.json({ status: 'ok', message: 'API Refashion aktif' });
-});
-
+app.get('/healthz', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/profil', profilRoutes);
@@ -44,7 +59,9 @@ app.use('/api/notifikasi', notifikasiRoutes);
 app.use('/api', (req, res) => res.status(404).json({ pesan: 'Endpoint tidak ditemukan' }));
 
 const dist = fileURLToPath(new URL('../frontend/dist', import.meta.url));
-if (existsSync(dist)) {
+if (!existsSync(dist)) {
+  app.get('/', (req, res) => res.json({ status: 'ok', message: 'API Refashion aktif' }));
+} else {
   app.use(express.static(dist));
   app.get('/{*path}', (req, res) => res.sendFile('index.html', { root: dist }));
 }

@@ -15,7 +15,6 @@ function bacaId(nilai, pesan = 'ID tidak valid') {
   return id;
 }
 
-
 export async function buatPemesananJasa(pengguna, data = {}) {
   if (!pengguna) throw galat(401, 'Autentikasi diperlukan');
   if (pengguna.peran !== 'pembeli') throw galat(403, 'Hanya pembeli yang dapat memesan layanan jahit');
@@ -92,7 +91,6 @@ async function ambilPesananMilik(pengguna, idParam) {
   return pesanan;
 }
 
-// Alur status dijaga per peran. Status akhir tidak bisa diubah lagi.
 const TRANSISI = {
   penjahit: {
     menunggu_konfirmasi: ['diterima', 'ditolak'],
@@ -132,7 +130,6 @@ export async function ubahStatusPesananJasa(pengguna, idParam, data = {}) {
   });
   return hasil;
 }
-
 
 export async function ubahPembayaranPesananJasa(pengguna, idParam, data = {}) {
   const pesanan = await ambilPesananMilik(pengguna, idParam);

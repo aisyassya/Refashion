@@ -23,7 +23,6 @@ async function muatProdukSaya() {
   }
 }
 
-// Setelah checkout atau perubahan stok, muat ulang daftar di sebelahnya
 function segarkan() {
   kunciDaftar.value += 1;
   muatProdukSaya();

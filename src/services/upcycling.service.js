@@ -14,7 +14,7 @@ const KATEGORI_VALID = [
 const STATUS_PRODUK = ['tersedia', 'habis', 'arsip'];
 
 const MIME_FOTO_VALID = ['image/jpeg', 'image/png', 'image/webp'];
-const MAKS_UKURAN_FOTO = 2 * 1024 * 1024; // 2 MB
+const MAKS_UKURAN_FOTO = 2 * 1024 * 1024;
 
 const teks = (nilai) => (typeof nilai === 'string' ? nilai.trim() : '');
 

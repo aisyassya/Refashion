@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 
 const props = defineProps({
-  langkah: { type: Array, required: true }, // [{ nilai, label }]
+  langkah: { type: Array, required: true },
   status: { type: String, required: true },
 });
 

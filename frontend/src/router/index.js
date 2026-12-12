@@ -1,4 +1,3 @@
-
 import { createRouter, createWebHistory } from 'vue-router';
 import Beranda from '../views/Beranda.vue';
 import TentangKami from '../views/TentangKami.vue';
@@ -47,7 +46,6 @@ const router = createRouter({
     { path: '/tentang', component: TentangKami, meta: { judul: 'Tentang Kami' } },
     { path: '/cara-kerja', component: CaraKerja, meta: { judul: 'Cara Kerja' } },
 
-    // bagian aisyah
     { path: '/masuk', component: Masuk, meta: { judul: 'Masuk', khususTamu: true } },
     { path: '/daftar', component: Daftar, meta: { judul: 'Daftar', khususTamu: true } },
     { path: '/profil', component: Profil, meta: { judul: 'Profil', ...masukDulu } },
@@ -66,7 +64,6 @@ const router = createRouter({
       meta: { judul: 'Akses ditolak', pesan: 'Halaman ini untuk jenis akun yang lain.' },
     },
 
-    // bagian hanifa: transaksi pakaian rusak & produk upcycling
     { path: '/keranjang-pakaian', component: KeranjangPakaian, meta: { judul: 'Keranjang Pakaian Rusak', ...penjahit } },
     { path: '/checkout-pakaian', component: CheckoutPakaian, meta: { judul: 'Checkout Pakaian Rusak', ...penjahit } },
     { path: '/pesanan', component: PesananSaya, meta: { judul: 'Pesanan dan Keranjang', ...masukDulu } },
@@ -79,7 +76,6 @@ const router = createRouter({
     { path: '/produk-upcycling/:id', component: DetailProdukUpcycling, meta: { judul: 'Detail Produk Upcycling' } },
     { path: '/produk-upcycling/:id/edit', component: FormProdukUpcycling, meta: { judul: 'Edit Produk Upcycling', ...penjahit } },
 
-    // bagian reza: keranjang, checkout, pesanan & penjualan upcycling
     { path: '/penjahit', component: DaftarPenjahit, meta: { judul: 'Daftar Penjahit' } },
     { path: '/penjahit/:id', component: DetailPenjahit, meta: { judul: 'Detail Penjahit' } },
     { path: '/layanan-jahit', component: DaftarLayananJahit, meta: { judul: 'Daftar Layanan Jahit' } },

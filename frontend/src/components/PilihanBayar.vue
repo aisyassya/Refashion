@@ -2,7 +2,7 @@
 
 defineProps({
   modelValue: { type: String, required: true },
-  opsi: { type: Array, required: true }, // ['transfer_bank', 'qris', ...]
+  opsi: { type: Array, required: true },
 });
 defineEmits(['update:modelValue']);
 

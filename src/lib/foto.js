@@ -2,7 +2,6 @@ import { galat } from './galat.js';
 
 const AWALAN_JPEG = 'data:image/jpeg;base64,';
 
-// Membaca foto JPEG dari data URL (hasil kecilkanFoto di frontend). Mengembalikan Buffer.
 export function bacaFotoJpeg(nilai, { maksBayt = 1024 * 1024 } = {}) {
   if (typeof nilai !== 'string' || !nilai.startsWith(AWALAN_JPEG)) {
     throw galat(400, 'Format foto tidak didukung');

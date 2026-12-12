@@ -18,7 +18,7 @@ function normalisasiFotoUrl(nilai) {
   const raw = teks(nilai);
   if (!raw) return null;
   if (adalahDataJpeg(raw)) {
-    bacaFotoJpeg(raw); // memeriksa isi dan ukuran (maks 1 MB)
+    bacaFotoJpeg(raw);
     return raw;
   }
   if (/^https?:\/\//i.test(raw) || raw.startsWith('/')) {

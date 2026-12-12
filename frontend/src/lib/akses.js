@@ -1,4 +1,3 @@
-
 export function periksaAkses(tujuan, pengguna) {
   const { wajibMasuk, peran, khususTamu } = tujuan.meta;
 

@@ -28,16 +28,14 @@ try {
     return uploader.single('foto')(req, res, next);
   };
 } catch {
-  // Jika multer belum terpasang, request JSON / base64 tetap berjalan normal
+
 }
 
-// Endpoint publik katalog & foto produk upcycling
 router.get('/', daftarProduk);
 router.get('/saya', wajibMasuk, wajibPeran('penjahit'), daftarProdukSaya);
 router.get('/:id/foto', ambilFotoProduk);
 router.get('/:id', detailProduk);
 
-// Endpoint pengelolaan produk upcycling (khusus penjahit)
 router.post(
   '/',
   wajibMasuk,

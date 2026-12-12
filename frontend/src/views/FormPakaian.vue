@@ -9,7 +9,6 @@ const route = useRoute();
 const router = useRouter();
 const { pengguna } = useAuth();
 
-
 const id = route.params.id;
 const form = reactive({ nama: '', deskripsi: '', kerusakan: '', ukuran: '', harga: '', foto: null });
 const pratinjau = ref('');

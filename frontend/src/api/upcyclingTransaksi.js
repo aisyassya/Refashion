@@ -25,7 +25,6 @@ async function request(path, options = {}) {
   return data;
 }
 
-// Keranjang
 export const ambilKeranjangApi = () => request('/keranjang');
 export const tambahKeranjangApi = (produk_id, jumlah = 1) =>
   request('/keranjang', {
@@ -40,7 +39,6 @@ export const ubahJumlahKeranjangApi = (id, jumlah) =>
 export const hapusKeranjangApi = (id) =>
   request(`/keranjang/${id}`, { method: 'DELETE' });
 
-// Checkout & Pembayaran
 export const checkoutUpcyclingApi = (payload) =>
   request('/checkout', {
     method: 'POST',
@@ -52,7 +50,6 @@ export const konfirmasiPembayaranApi = (pesananId, status_pembayaran = 'dibayar'
     body: JSON.stringify({ status_pembayaran }),
   });
 
-// Pesanan Pembeli, Riwayat Penjualan & Status Pesanan
 export const ambilPesananSayaApi = () => request('/pesanan/saya');
 export const ambilRiwayatPenjualanApi = () => request('/penjualan/saya');
 export const ubahStatusPesananApi = (pesananId, payload) =>
@@ -61,7 +58,6 @@ export const ubahStatusPesananApi = (pesananId, payload) =>
     body: JSON.stringify(payload),
   });
 
-// Stok Produk Upcycling (sesuai endpoint pengelolaan stok yang sudah dibuat)
 export const kelolaStokProdukApi = (produkId, payload) =>
   request(`/${produkId}/stok`, {
     method: 'PATCH',

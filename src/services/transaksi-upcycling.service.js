@@ -170,7 +170,7 @@ export async function konfirmasiPembayaran(pengguna, idParam, data = {}) {
   if (pesanan.status_pesanan === 'dibatalkan') {
     throw galat(409, 'Pesanan sudah dibatalkan');
   }
-  
+
   if (adalahPembeli && !adalahPenjahit) {
     if (statusBaru !== 'dibayar' || pesanan.metode_pembayaran === 'cod') {
       throw galat(403, 'Status pembayaran ini hanya bisa diubah oleh penjahit');
@@ -238,7 +238,6 @@ export async function ubahStatusPesanan(pengguna, idParam, data = {}) {
     throw galat(409, `Pesanan sudah ${pesanan.status_pesanan}, statusnya tidak bisa diubah lagi`);
   }
 
-  
   const TRANSISI_PENJAHIT = {
     menunggu_konfirmasi: ['dikonfirmasi', 'dibatalkan'],
     dikonfirmasi: ['dikirim', 'dibatalkan'],

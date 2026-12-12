@@ -1,5 +1,3 @@
-// Uji alur transaksi: keranjang, checkout, status pesanan, stok, dan notifikasi.
-// Jalankan setelah server hidup: npm run test:transaksi
 import assert from 'node:assert/strict';
 import pool from '../src/db/pool.js';
 
@@ -49,7 +47,6 @@ try {
     }
   });
 
-  // ---------- pakaian rusak
   await uji('Pakaian rusak: keranjang hanya untuk penjahit', async () => {
     const p = await minta('POST', '/pakaian-rusak', { token: akun.pemilik, body: dataPakaian('Kemeja trx 1') });
     cek(p, 201);
@@ -82,15 +79,15 @@ try {
 
   await uji('Pakaian rusak: alur status dijaga per peran', async () => {
     const ubah = (token, status) => minta('PATCH', `/transaksi-pakaian/pesanan/${id.pesanan1}/status`, { token, body: { status_pesanan: status } });
-    cek(await ubah(akun.jahitB, 'diproses'), 403);   // orang luar
-    cek(await ubah(akun.jahitA, 'selesai'), 403);    // belum dikirim
-    cek(await ubah(akun.jahitA, 'dikirim'), 403);    // pembeli tidak mengirim
+    cek(await ubah(akun.jahitB, 'diproses'), 403);
+    cek(await ubah(akun.jahitA, 'selesai'), 403);
+    cek(await ubah(akun.jahitA, 'dikirim'), 403);
     cek(await ubah(akun.pemilik, 'diproses'), 200);
-    cek(await ubah(akun.pemilik, 'selesai'), 403);   // pemilik tidak menyelesaikan
+    cek(await ubah(akun.pemilik, 'selesai'), 403);
     cek(await ubah(akun.pemilik, 'dikirim'), 200);
-    cek(await ubah(akun.jahitA, 'dibatalkan'), 403); // sudah dikirim
+    cek(await ubah(akun.jahitA, 'dibatalkan'), 403);
     cek(await ubah(akun.jahitA, 'selesai'), 200);
-    cek(await ubah(akun.pemilik, 'dibatalkan'), 409); // sudah final
+    cek(await ubah(akun.pemilik, 'dibatalkan'), 409);
     const n = await notifBaru(akun.jahitA);
     assert.ok(n.some((x) => x.judul.includes('Status pesanan')), 'penjahit tidak diberi tahu perubahan status');
   });
@@ -104,7 +101,6 @@ try {
     assert.equal((await minta('GET', `/pakaian-rusak/${id.pakaian2}`)).data.pakaian.status, 'tersedia');
   });
 
-  // ---------- produk upcycling (dibuat langsung ke database)
   const buatProduk = async (nama, stok) => {
     const { rows } = await pool.query(
       `INSERT INTO produk_upcycling (penjahit_id, nama, deskripsi, kategori, harga, stok) VALUES ($1,$2,'Produk uji transaksi','atasan',50000,$3) RETURNING id`,
@@ -142,19 +138,19 @@ try {
     const { rows } = await pool.query('SELECT stok FROM produk_upcycling WHERE id = $1', [id.produk1]);
     assert.equal(rows[0].stok, 1, 'stok harus berkurang 2');
     assert.ok((await notifBaru(akun.jahitA)).some((x) => x.judul.includes('upcycling baru')));
-    cek(await minta('POST', '/produk-upcycling/checkout', { token: akun.pembeli, body: alamat }), 400); // keranjang kosong
+    cek(await minta('POST', '/produk-upcycling/checkout', { token: akun.pembeli, body: alamat }), 400);
   });
 
   await uji('Upcycling: alur status dijaga per peran', async () => {
     const ubah = (token, status, extra = {}) => minta('PATCH', `/produk-upcycling/pesanan/${id.pesananUp}/status`, { token, body: { status_pesanan: status, ...extra } });
     cek(await ubah(akun.jahitB, 'dikonfirmasi'), 403);
     cek(await ubah(akun.jahitA, 'selesai'), 403);
-    cek(await ubah(akun.jahitA, 'dikirim'), 403);   // harus dikonfirmasi dulu
+    cek(await ubah(akun.jahitA, 'dikirim'), 403);
     cek(await ubah(akun.jahitA, 'dikonfirmasi'), 200);
     cek(await ubah(akun.jahitA, 'dikirim', { no_resi: 'RESI123' }), 200);
-    cek(await ubah(akun.jahitA, 'dibatalkan'), 403); // sudah dikirim
+    cek(await ubah(akun.jahitA, 'dibatalkan'), 403);
     cek(await ubah(akun.pembeli, 'selesai'), 200);
-    cek(await ubah(akun.jahitA, 'dibatalkan'), 409); // sudah final
+    cek(await ubah(akun.jahitA, 'dibatalkan'), 409);
     assert.ok((await notifBaru(akun.pembeli)).some((x) => x.judul.includes('Status pesanan')));
   });
 
@@ -173,11 +169,10 @@ try {
 
   await uji('Upcycling: pembayaran COD dikonfirmasi penjahit, bukan pembeli', async () => {
     const { rows } = await pool.query("SELECT id FROM pesanan_upcycling WHERE pembeli_id = $1 AND metode_pembayaran = 'cod' LIMIT 1", [id.pembeli]);
-    // pesanan COD sudah dibatalkan di uji sebelumnya, jadi harus ditolak 409
+
     cek(await minta('PATCH', `/produk-upcycling/pesanan/${rows[0].id}/pembayaran`, { token: akun.jahitA, body: { status_pembayaran: 'dibayar' } }), 409);
   });
 
-  // ---------- layanan jahit
   await uji('Layanan jahit: penjahit membuat, mengubah, dan menonaktifkan layanan', async () => {
     const isi = { nama_layanan: 'Tambal jeans', deskripsi: 'Menambal jeans yang robek', kategori: 'perbaikan', estimasi_hari: 2, harga_mulai: 25000 };
     cek(await minta('POST', '/layanan-jahit', { token: akun.pembeli, body: isi }), 403);
@@ -185,7 +180,7 @@ try {
     cek(b, 201);
     id.layanan = b.data.layanan.id;
     cek(await minta('POST', '/layanan-jahit', { token: akun.jahitB, body: { ...isi, nama_layanan: 'x' } }), 400);
-    cek(await minta('PUT', `/layanan-jahit/${id.layanan}`, { token: akun.jahitA, body: isi }), 404); // bukan miliknya
+    cek(await minta('PUT', `/layanan-jahit/${id.layanan}`, { token: akun.jahitA, body: isi }), 404);
     const u = await minta('PUT', `/layanan-jahit/${id.layanan}`, { token: akun.jahitB, body: { ...isi, harga_mulai: 30000 } });
     cek(u, 200);
     assert.equal(u.data.layanan.harga_mulai, 30000);
@@ -241,7 +236,7 @@ try {
     cek(await ubah(akun.jahitB, 'diterima'), 200);
     cek(await ubah(akun.pembeli, 'selesai'), 400);
     const bayar = (token) => minta('PATCH', `/pesanan-jasa/${id.jasa}/pembayaran`, { token, body: { status_pembayaran: 'dibayar' } });
-    cek(await bayar(akun.pembeli), 403); // COD: hanya penjahit
+    cek(await bayar(akun.pembeli), 403);
     cek(await bayar(akun.jahitA), 403);
     const lunas = await bayar(akun.jahitB);
     cek(lunas, 200);

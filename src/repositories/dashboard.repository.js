@@ -25,7 +25,6 @@ export async function jumlahNotifikasiBaru(penggunaId) {
   return rows[0].jumlah;
 }
 
-
 export async function transaksiKeuangan(penggunaId) {
   const { rows } = await pool.query(
     `SELECT arah, sumber, nominal, final, bulan FROM (

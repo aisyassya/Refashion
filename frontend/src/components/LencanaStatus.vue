@@ -4,7 +4,7 @@ import { STATUS_BAYAR, STATUS_PESANAN } from '../lib/format';
 
 const props = defineProps({
   status: { type: String, default: '' },
-  jenis: { type: String, default: 'pesanan' }, // 'pesanan' | 'bayar'
+  jenis: { type: String, default: 'pesanan' },
 });
 
 const info = computed(() => {

@@ -11,7 +11,6 @@ const { pengguna, keluar } = useAuth();
 const terbuka = ref(false);
 const { belumDibaca, muatJumlah } = useNotifikasi();
 
-
 watch(() => route.fullPath, () => { terbuka.value = false; });
 watch([() => route.fullPath, () => pengguna.value?.id], muatJumlah, { immediate: true });
 
